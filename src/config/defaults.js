@@ -3,10 +3,10 @@ import { PRESETS } from './presets.js';
 export const DEFAULTS = {
   quality: 'balanced', fps: 60, resScale: 1, fov: 62, shake: true, master: 0.8, engine: 0.8, sfx: 0.8,
   steering: 'buttons', sensitivity: 1, autoThrottle: true, steerAssist: 1, brakeAssist: 1, manual: false,
-  haptics: true, camera: 0, difficulty: 'pro', livery: 0, time: 'day', minimap: true,
+  haptics: true, camera: 0, difficulty: 'pro', compound: 'medium', livery: 0, time: 'day', minimap: true,
 };
 const RANGES = { resScale: [0.5, 1], fov: [50, 78], master: [0, 1], engine: [0, 1], sfx: [0, 1], sensitivity: [0.5, 1.5], camera: [0, 3], livery: [0, 7], steerAssist: [0, 2], brakeAssist: [0, 2] };
-const CHOICES = { quality: Object.keys(PRESETS), fps: [30, 60], steering: ['buttons', 'slider', 'tilt'], difficulty: ['rookie', 'pro', 'legend'], time: ['day', 'dusk', 'night'] };
+const CHOICES = { quality: Object.keys(PRESETS), fps: [30, 60], steering: ['buttons', 'slider', 'tilt'], difficulty: ['rookie', 'pro', 'legend'], compound: ['soft', 'medium', 'hard'], time: ['day', 'dusk', 'night'] };
 
 const read = (key) => { try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; } };
 const write = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* storage full or blocked */ } };

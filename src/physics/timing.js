@@ -1,5 +1,6 @@
 import { Vehicle } from './vehicle.js';
 import { AIDriver } from './ai.js';
+import { Tyre } from './tyres.js';
 
 // ---- personal bests and ghosts (localStorage)
 const read = (key) => { try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; } };
@@ -43,6 +44,7 @@ export class Session {
     this.rec = []; this.marks = []; this.finished = false; this.wrongTime = 0; this.results = null;
     this.events.length = 0;
     this.countdown = 0; this.ai = [];
+    p.tyres = new Tyre(settings.compound);
     if (this.mode === 'race') {
       const slot = (k) => ({ s: -8 - k * 7.5, d: k % 2 ? 2.6 : -2.6 });
       for (let k = 0; k < 11; k++) { const g = slot(k); this.ai.push(new AIDriver(t, k, g.s, g.d, settings.difficulty)); }

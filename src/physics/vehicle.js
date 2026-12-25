@@ -1,4 +1,5 @@
 import { TOP_SPEED, latAccel, wrapAngle, clamp } from '../tracks/track.js';
+import { Tyre } from './tyres.js';
 
 const GEARS = [0, 24, 34, 45, 55, 65, 74, 82, 92]; // upper speed (m/s) of each gear
 const STEP_HZ = 120; // the fixed physics step; wall correction is scaled from it so it stays dt-independent
@@ -18,7 +19,7 @@ export class Vehicle {
   constructor(track) {
     this.track = track;
     this.loc = {}; this.frame = {};
-    this.tyreHeat = 0; this.tyreWear = 0; // kept through a rescue, fresh with every new session
+    this.tyres = new Tyre('medium'); // kept through a rescue; a new run fits a fresh set
     this.reset(0, 0, 0);
   }
 
@@ -47,7 +48,7 @@ export class Vehicle {
 
     if (opts.brakeAssist > 0 && v > 8) {
       const margin = opts.brakeAssist === 2 ? 0.97 : 1.07;
-      const target = t.speed[t.index(this.s + v * 0.22)] * margin;
+      const target = t.speed[t.index(this.s + v * 0.22)] * margin * Math.min(1, Math.sqrt(this.tyres.grip)); // brake earlier on poor tyres
       if (v > target) { brake = Math.max(brake, clamp((v - target) / 5, 0, 1)); throttle = 0; }
     }
 
@@ -72,10 +73,8 @@ export class Vehicle {
       this.energy = Math.min(1, this.energy + dt * regen);
     }
 
-    // Tyres: warm up, hold their peak, then lose a little grip with wear.
-    this.tyreHeat = Math.min(1, this.tyreHeat + (dt * clamp(av / 50, 0, 1)) / 25);
-    this.tyreWear = Math.min(0.05, this.tyreWear + dt * av * (0.4 + this.load * this.load) * 0.0000016);
-    const tyre = (0.95 + 0.05 * this.tyreHeat) * (1 - this.tyreWear);
+    this.tyres.update(dt, av, Math.min(1, this.load));
+    const tyre = this.tyres.grip;
     // Friction circle: whatever cornering is using is not available for braking or traction.
     const cornering = Math.min(1, this.load);
 

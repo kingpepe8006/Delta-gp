@@ -1,4 +1,5 @@
 import { fmtTime } from '../physics/timing.js';
+import { COMPOUNDS } from '../physics/tyres.js';
 import { updateSpeedLines } from '../effects/speedLines.js';
 
 const $ = (id) => document.getElementById(id);
@@ -36,6 +37,9 @@ export function createHud(track) {
       const lit = Math.round(((p.rpm - 0.3) / 0.7) * 12);
       leds.forEach((el, i) => { el.style.background = i < lit ? (i < 5 ? '#3ee08f' : i < 9 ? '#ffc83d' : '#4aa3ff') : '#222a3d'; });
       $('ers').style.width = `${Math.round(p.energy * 100)}%`;
+      set('tyrec', COMPOUNDS[p.tyres.compound].label);
+      $('tyrec').className = p.tyres.compound;
+      set('tyreg', `${Math.round((p.tyres.grip / COMPOUNDS[p.tyres.compound].grip) * 100)}%`);
       const ready = p.drsAllowed();
       $('drsflag').className = p.drsOpen ? 'open' : ready ? 'ready' : '';
       set('time', fmtTime(s.finished ? s.clock : s.lapTime));
