@@ -33,3 +33,7 @@ Keyboard: arrows/WASD, Shift boost, Space DRS, C camera, B look back, R reset, P
 The layout follows real OSM roads and is scaled to 6.120 km. Elevation is modelled by hand (no DEM was
 available at build time) and most building heights are estimated, because OSM has few of them.
 Map data (c) OpenStreetMap contributors, ODbL.
+
+## Download
+
+Signed build: [releases/DeltaGP-1.0.2.apk](releases/DeltaGP-1.0.2.apk). Signed with the private release key, which is not in this repo.
