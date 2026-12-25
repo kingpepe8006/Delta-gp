@@ -72,5 +72,4 @@ for tier in ('high', 'low'):
     for name, im in tiles.items():
         half(im).save(f'{d}/{name}.webp', quality=86)
     for n in NAMES:  # source atlases, cropped
-        half(A[n[:3].strip('_')]).save(f'{d}/atlas_{n}.webp', quality=82)
 print(len(tiles), 'tiles,', len(NAMES), 'atlases per tier')

@@ -27,7 +27,7 @@ Keyboard: arrows/WASD, Shift boost, Space DRS, C camera, B look back, R reset, P
     src/audio physics    synth; car, AI, timing/modes/ghosts
     src/scene tracks     renderer, camera, culling; circuit model and world builder
     src/cars effects ui  cars and liveries; skid marks, speed lines; screens and controls
-    src/vendor_studio    models extracted from the provided 3D studios
+    src/vendor_studio    models extracted from the provided 3D studios, unused parts removed (tools/prune_vendor.mjs)
     android, test        WebView shell and build script; headless gameplay test
 
 ## Notes on accuracy
@@ -41,7 +41,8 @@ Spa-Francorchamps uses the TUMFTM racetrack-database centreline (LGPL-3.0); its 
 
 | Version | File | Status |
 |---|---|---|
-| 1.3.0 | [releases/DeltaGP-1.3.0.apk](releases/DeltaGP-1.3.0.apk) | **Current.** 2026-style handling, soft/medium/hard tyres, rivals with their own driving styles. Installs over 1.2.0. |
+| 1.4.0 | [releases/DeltaGP-1.4.0.apk](releases/DeltaGP-1.4.0.apk) | **Current.** Driving aids choice (Easy, Standard, Pro), much stronger Easy help, BRAKE warning with braking assist off. Installs over 1.3.0. |
+| 1.3.0 | [releases/DeltaGP-1.3.0.apk](releases/DeltaGP-1.3.0.apk) | 2026-style handling, soft/medium/hard tyres, rivals with their own driving styles. Installs over 1.2.0. |
 | 1.2.0 | [releases/DeltaGP-1.2.0.apk](releases/DeltaGP-1.2.0.apk) | Older. Adds Spa-Francorchamps. Signed with a new key: uninstall 1.1.4 or older before installing (saved records are lost). |
 | 1.1.4 | [releases/DeltaGP-1.1.4.apk](releases/DeltaGP-1.1.4.apk) | Older. Rival AI rewritten: no left-right twitching behind slower cars, passing side is held briefly and falls back to the other side when blocked, side-by-side cars keep clearance and take priority over passing, a pass only goes into a clear lane, braking starts earlier from closing speed, rubber-banding ramps smoothly and stops at the finish, rivals no longer crab sideways when stopped, and the track edge is checked against the current section. |
 | 1.1.3 | [releases/DeltaGP-1.1.3.apk](releases/DeltaGP-1.1.3.apk) | Previous. Car handling reworked: wall hits cost speed once per collision (not every tick), braking steers smoothly, tighter 4.8 m low-speed turning radius, grip budget shared between braking/throttle and cornering with a kerb penalty, engine braking when lifting off, reverse only after holding brake at a stop, speed-dependent steering rate, and slip that builds only near the grip limit. |
@@ -53,3 +54,7 @@ Spa-Francorchamps uses the TUMFTM racetrack-database centreline (LGPL-3.0); its 
 | 1.0.0 (Macau Guia GP) | [releases/MacauGuiaGP-1.0.0-original.apk](releases/MacauGuiaGP-1.0.0-original.apk) | Original, kept unchanged. Package `com.macauguia.gp`. |
 
 APKs up to 1.1.4 are signed with the original release key, 1.2.0 onwards with a new one. Neither key is in this repo.
+
+## Tests
+
+`npm test` runs the property tests for past gameplay bugs (`test/properties.mjs`) and the headless lap simulation (`test/sim.mjs`). Screen layout, audio and 3D placement bugs are not covered and need a manual check.

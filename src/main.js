@@ -4,7 +4,7 @@ import { Track } from './tracks/track.js';
 import { buildWorld } from './tracks/builder.js';
 import { Session, MODES, clearRecords, fmtTime } from './physics/timing.js';
 import { PRESETS } from './config/presets.js';
-import { DEFAULTS } from './config/defaults.js';
+import { DEFAULTS, AIDS } from './config/defaults.js';
 import { store } from './store/gameStore.js';
 import { createRenderer } from './scene/renderer.js';
 import { loadTextures } from './scene/materials.js';
@@ -104,6 +104,7 @@ async function boot() {
     click: () => { audio.init(); if (store.phase !== 'pause') audio.resume(); audio.click(); },
     map: (id) => { store.selectMap(id); location.reload(); },
     set: (key, value) => {
+      if (key === 'aids') { Object.assign(settings, AIDS[value]); persist(); applyControls(); return; }
       if (settings[key] === value) return;
       settings[key] = value; persist();
       if (key === 'livery') garage.setLivery(value);
@@ -112,7 +113,7 @@ async function boot() {
     settings: () => { buildSettings(settings, change); ui.overlay('settings', true); },
     records: () => ui.showRecords(mapId),
     close: () => {
-      ui.overlay('settings', false); ui.overlay('records', false);
+      ui.overlay('settings', false); ui.overlay('records', false); ui.buildMenu.refresh();
       if (store.phase === 'menu' && (built.quality !== settings.quality || built.time !== settings.time)) location.reload();
     },
     defaults: () => { Object.assign(settings, DEFAULTS); persist(); buildSettings(settings, change); applyControls(); audio.setLevels(settings); garage.setLivery(settings.livery); resize(); },

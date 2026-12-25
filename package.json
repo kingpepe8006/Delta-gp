@@ -10,7 +10,8 @@
     "dev": "vite",
     "build": "vite build",
     "map": "python3 tools/extract_sectors.py",
-    "apk": "bash android/build.sh"
+    "apk": "bash android/build.sh",
+    "test": "node test/properties.mjs && node test/sim.mjs"
   },
   "keywords": [],
   "author": "",

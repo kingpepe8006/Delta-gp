@@ -1,3 +1,4 @@
+# Afterwards run `node tools/prune_vendor.mjs` to drop the parts the game does not use.
 import re,glob,sys
 src=sys.argv[1]; out=sys.argv[2]
 def load(g): return open(glob.glob(src+'/*Group '+g+' *')[0],encoding='utf-8').read().split('\n')

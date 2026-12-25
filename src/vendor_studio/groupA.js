@@ -1,7 +1,6 @@
 // Extracted from the provided Macau 2026 Group A studio (tools/extract_studios.py).
 import * as THREE from 'three';
 
-
 // =========================================================================
 // 0. PRE-ALLOCATED SCRATCH MATH (ZERO PER-FRAME ALLOCATION)
 // =========================================================================
@@ -218,28 +217,6 @@ function createAirfoilBlade(
     rings.push(ring);
   }
   return createLoftedGeometry(rings, true, true);
-}
-
-/**
- * Traverses a Group to count total triangles and static/dynamic mesh draw calls.
- */
-function measureAsset(root) {
-  let tris = 0;
-  let meshes = 0;
-  root.traverse((obj) => {
-    if (!obj.isMesh) return;
-    if (obj.userData && obj.userData.isParticlePool) return;
-    meshes += 1;
-    const g = obj.geometry;
-    if (g) {
-      if (g.index) {
-        tris += g.index.count / 3;
-      } else if (g.attributes.position) {
-        tris += g.attributes.position.count / 3;
-      }
-    }
-  });
-  return { tris: Math.round(tris), meshes };
 }
 
 // =========================================================================
@@ -1086,103 +1063,6 @@ function buildHero2026F1Car(sharedMats) {
 }
 
 // =========================================================================
-// 3. ASSET 2 — MULTI-LOD AI RIVAL F1 CAR (MERGED CHASSIS + 4 WHEELS)
-// =========================================================================
-function buildAIRivalF1Car(sharedMats) {
-  const root = new THREE.Group();
-  root.name = 'AIRivalF1Car';
-
-  const { liveryMat, tyreMat, shadowMat } = sharedMats;
-  const rivalBlueMat = liveryMat.clone();
-  rivalBlueMat.color.setHex(0x0284c7);
-
-  const geoms = [];
-  const pushBox = (w, h, d, x, y, z, rx = 0, ry = 0) => {
-    const g = new THREE.BoxGeometry(w, h, d);
-    if (rx) g.rotateX(rx);
-    if (ry) g.rotateY(ry);
-    g.translate(x, y, z);
-    geoms.push(g);
-  };
-
-  const noseG = new THREE.CylinderGeometry(0.06, 0.28, 2.55, 8);
-  noseG.rotateX(Math.PI / 2);
-  noseG.scale(1.0, 0.65, 1.0);
-  noseG.translate(0, 0.27, 1.25);
-  geoms.push(noseG);
-  pushBox(0.56, 0.34, 1.75, 0, 0.36, -0.35);
-
-  pushBox(1.80, 0.05, 3.05, 0, 0.10, -0.15);
-  pushBox(0.46, 0.28, 1.65, 0.48, 0.32, -0.12);
-  pushBox(0.46, 0.28, 1.65, -0.48, 0.32, -0.12);
-
-  pushBox(0.24, 0.36, 1.15, 0, 0.65, -0.68, -0.14);
-  pushBox(0.025, 0.28, 1.05, 0, 0.66, -1.18);
-
-  const haloG = new THREE.TorusGeometry(0.29, 0.032, 6, 12, Math.PI);
-  haloG.rotateX(Math.PI / 2);
-  haloG.translate(0, 0.65, 0.18);
-  geoms.push(haloG);
-
-  pushBox(1.82, 0.045, 0.36, 0, 0.12, 2.26, 0.06);
-  pushBox(0.03, 0.22, 0.44, 0.90, 0.19, 2.24);
-  pushBox(0.03, 0.22, 0.44, -0.90, 0.19, 2.24);
-
-  pushBox(0.98, 0.05, 0.28, 0, 0.84, -2.02, 0.14);
-  pushBox(0.03, 0.38, 0.36, 0.49, 0.78, -2.02);
-  pushBox(0.03, 0.38, 0.36, -0.49, 0.78, -2.02);
-  pushBox(0.06, 0.56, 0.14, 0, 0.56, -1.94);
-
-  const mergedChassisGeom = mergeGeometriesSimple(geoms);
-  geoms.forEach((g) => g.dispose());
-  const chassisMesh = new THREE.Mesh(mergedChassisGeom, liveryMat);
-  chassisMesh.name = 'AI_MergedChassis';
-  chassisMesh.castShadow = false;
-  chassisMesh.receiveShadow = false;
-  root.add(chassisMesh);
-
-  const wheels = [];
-  const fWheelG = new THREE.CylinderGeometry(0.352, 0.352, 0.275, 14);
-  fWheelG.rotateZ(Math.PI / 2);
-  const rWheelG = new THREE.CylinderGeometry(0.360, 0.360, 0.375, 14);
-  rWheelG.rotateZ(Math.PI / 2);
-  const coords = [
-    [0.815, 0.352, 1.70, fWheelG, 0.352],
-    [-0.815, 0.352, 1.70, fWheelG, 0.352],
-    [0.765, 0.360, -1.70, rWheelG, 0.360],
-    [-0.765, 0.360, -1.70, rWheelG, 0.360],
-  ];
-  for (const [x, y, z, g, r] of coords) {
-    const wm = new THREE.Mesh(g, tyreMat);
-    wm.position.set(x, y, z);
-    wm.castShadow = false;
-    wm.receiveShadow = false;
-    root.add(wm);
-    wheels.push({ mesh: wm, radius: r });
-  }
-
-  const shadowQuad = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 5.2), shadowMat);
-  shadowQuad.rotation.x = -Math.PI / 2;
-  shadowQuad.position.set(0, 0.004, 0.12);
-  shadowQuad.castShadow = false;
-  shadowQuad.receiveShadow = false;
-  root.add(shadowQuad);
-
-  const setRivalTint = (useTint) => {
-    chassisMesh.material = useTint ? rivalBlueMat : liveryMat;
-  };
-
-  const update = (dt, speedKmh) => {
-    const speedMs = speedKmh / 3.6;
-    for (let i = 0; i < wheels.length; i++) {
-      wheels[i].mesh.rotation.x += (speedMs / wheels[i].radius) * dt;
-    }
-  };
-
-  return { root, update, setRivalTint, materials: new Set([liveryMat, rivalBlueMat, tyreMat]) };
-}
-
-// =========================================================================
 // 4. BOOTSTRAP STUDIO SCENE, STAGE, UI & ANIMATION LOOP
 // =========================================================================
 export function createSharedMats() {
@@ -1246,4 +1126,4 @@ export function createSharedMats() {
 
   return sharedMats;
 }
-export { alignStrut, mergeGeometriesSimple, makeSquircleRing, createLoftedGeometry, createAirfoilBlade, measureAsset, createMacauCarAtlas, createCarbonBumpTexture, createBlobShadowTexture, createSmokeTexture, createProceduralEnvMap, buildHero2026F1Car, buildAIRivalF1Car };
+export { mergeGeometriesSimple, createProceduralEnvMap, buildHero2026F1Car };

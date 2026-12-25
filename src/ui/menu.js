@@ -2,6 +2,7 @@ import { MAPS } from '../tracks/registry.js';
 import { MODES, fmtTime, loadGhost } from '../physics/timing.js';
 import { LIVERIES } from '../cars/liveries.js';
 import { icon, paintIcons } from './icons.js';
+import { aidsOf } from '../config/defaults.js';
 
 const $ = (id) => document.getElementById(id);
 const MODE_ICON = { race: 'flag', timed: 'stopwatch', practice: 'wheel', ghost: 'ghost' };
@@ -24,9 +25,10 @@ export function buildMenu(settings, mapId, actions) {
 
   const mark = () => {
     document.querySelectorAll('[data-livery]').forEach((b) => b.classList.toggle('sel', +b.dataset.livery === settings.livery));
-    document.querySelectorAll('[data-set]').forEach((g) => g.querySelectorAll('button').forEach((b) => b.classList.toggle('sel', String(settings[g.dataset.set]) === b.dataset.v)));
+    document.querySelectorAll('[data-set]').forEach((g) => g.querySelectorAll('button').forEach((b) => b.classList.toggle('sel', String(g.dataset.set === 'aids' ? aidsOf(settings) : settings[g.dataset.set]) === b.dataset.v)));
   };
   mark();
+  buildMenu.refresh = mark;
   document.addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b || b.dataset.ctl) return;

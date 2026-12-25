@@ -1,7 +1,6 @@
 // Extracted from the provided Macau 2026 Group B studio (tools/extract_studios.py).
 import * as THREE from 'three';
 
-
 // =========================================================================
 // 0. GEOMETRY MERGE & UV ATLAS UTILITIES (28-SECTOR BUCKETING)
 // =========================================================================
@@ -19,29 +18,6 @@ function remapUVRegion(geom, u0, v0, u1, v1) {
     uv.setXY(i, u0 + uv.getX(i) * du, v0 + uv.getY(i) * dv);
   }
   uv.needsUpdate = true;
-  return geom;
-}
-
-/**
- * Applies clean cylindrical/perimeter-style UVs to an ExtrudeGeometry
- * so facade textures wrap seamlessly around curved corners.
- */
-function applyFacadeUVs(geom, height, tilesAround = 6, tilesUp = 1) {
-  geom.computeBoundingBox();
-  const pos = geom.getAttribute('position');
-  const uv = new Float32Array(pos.count * 2);
-  const minY = geom.boundingBox.min.y;
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i);
-    const y = pos.getY(i);
-    const z = pos.getZ(i);
-    const angle = (Math.atan2(z, x) + Math.PI) / (Math.PI * 2);
-    const u = (angle * tilesAround) % 1;
-    const v = ((y - minY) / Math.max(0.01, height)) * tilesUp;
-    uv[i * 2] = u;
-    uv[i * 2 + 1] = Math.min(1, Math.max(0, v % 1));
-  }
-  geom.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   return geom;
 }
 
@@ -279,156 +255,6 @@ function createGroupBAtlasTexture() {
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
   return tex;
-}
-
-/**
- * Generates `macau_crowd_cutout_strip` (alphaTest: 0.45, transparent: false)
- * for lightweight spectator rows across both grandstands.
- */
-function createCrowdCutoutTexture() {
-  const c = document.createElement('canvas');
-  c.width = 512;
-  c.height = 128;
-  const ctx = c.getContext('2d');
-  ctx.clearRect(0, 0, 512, 128);
-
-  const shirtColors = [
-    '#ef4444', '#facc15', '#3b82f6', '#ffffff', '#10b981',
-    '#f97316', '#e2e8f0', '#dc2626', '#0284c7', '#1e293b',
-  ];
-  const skinTones = ['#f5d0b5', '#e0ac69', '#c68642', '#ffdbac'];
-
-  let seed = 42;
-  const rand = () => {
-    seed = (seed * 1664525 + 1013904223) % 4294967296;
-    return seed / 4294967296;
-  };
-
-  for (let x = 8; x < 504; x += 18) {
-    if (rand() < 0.12) continue; // occasional empty seat
-    const jitterX = (rand() - 0.5) * 4;
-    const h = 44 + rand() * 14;
-    const shirt = shirtColors[Math.floor(rand() * shirtColors.length)];
-    const skin = skinTones[Math.floor(rand() * skinTones.length)];
-    const cx = x + jitterX;
-
-    // Torso / shoulders
-    ctx.fillStyle = shirt;
-    ctx.beginPath();
-    ctx.roundRect(cx - 7, 128 - h, 14, h, [5, 5, 0, 0]);
-    ctx.fill();
-
-    // Head
-    ctx.fillStyle = skin;
-    ctx.beginPath();
-    ctx.arc(cx, 128 - h - 7, 5.2, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Hair or racing cap
-    ctx.fillStyle = rand() > 0.65 ? shirt : '#1e1b18';
-    ctx.beginPath();
-    ctx.arc(cx, 128 - h - 9, 5.2, Math.PI, Math.PI * 2);
-    ctx.fill();
-  }
-
-  const tex = new THREE.CanvasTexture(c);
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.ClampToEdgeWrapping;
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
-
-// =========================================================================
-// 2. GROUP B ASSET BUILDERS (ASSETS 3–7, ALL LAMBERT STATIC + SECTOR BUCKETED)
-// =========================================================================
-
-/**
- * Asset 3: Pit Complex & Garage Row (Avenida da Amizade)
- * Multi-bay box structure with recessed dark garage openings, glazed upper
- * race-control/VIP level, rooftop HVAC units, and pit-wall divider slab.
- */
-function buildAsset3PitComplex(materialsMap) {
-  const builder = new SectorMeshBuilder(0, materialsMap);
-
-  const numBays = 10;
-  const bayWidth = 4.4;
-  const totalLen = numBays * bayWidth; // 44m long
-  const depth = 9.5;
-  const lowerH = 3.8;
-  const upperH = 3.6;
-
-  // Ground-floor concrete slab & rear garage core wall
-  builder.addBox(depth, 0.25, totalLen + 1.0, 'concreteDark', 0, 0.125, 0);
-  builder.addBox(depth - 1.6, lowerH, totalLen, 'pitInterior', -0.8, lowerH * 0.5 + 0.25, 0);
-
-  // Front garage piers, recessed dark garage bays, and overhead lintel
-  for (let i = 0; i <= numBays; i++) {
-    const z = -totalLen * 0.5 + i * bayWidth;
-    // Concrete structural pier between bays
-    builder.addBox(1.8, lowerH, 0.62, 'concreteLight', depth * 0.5 - 0.9, lowerH * 0.5 + 0.25, z);
-    if (i < numBays) {
-      const bayZ = z + bayWidth * 0.5;
-      // Recessed dark garage opening
-      builder.addBox(0.2, 3.05, bayWidth - 0.65, 'garageDark', depth * 0.5 - 1.55, 1.75, bayZ);
-      // Subtle rolled shutter hood at top of bay
-      builder.addBox(0.45, 0.35, bayWidth - 0.65, 'steelGrey', depth * 0.5 - 1.3, 3.35, bayZ);
-      // Pit bay ceiling overhang light bar
-      builder.addBox(0.35, 0.08, bayWidth - 1.2, 'whiteTrim', depth * 0.5 - 0.55, 3.55, bayZ);
-    }
-  }
-
-  // Canopy overhang above pit apron
-  builder.addBox(2.4, 0.26, totalLen + 0.8, 'concreteLight', depth * 0.5 + 0.8, lowerH + 0.35, 0);
-
-  // Upper Race-Control / VIP Glazed Level (UV-mapped to Q4 of atlas)
-  builder.addBox(
-    depth - 0.4,
-    upperH,
-    totalLen,
-    'atlasMat',
-    -0.1,
-    lowerH + 0.25 + upperH * 0.5,
-    0,
-    0, 0, 0,
-    ATLAS_UV.PIT_VIP_GLASS
-  );
-
-  // Balcony walkway + safety railing outside VIP level
-  builder.addBox(1.6, 0.18, totalLen + 0.4, 'concreteLight', depth * 0.5 + 0.45, lowerH + 0.42, 0);
-  builder.addBox(0.08, 0.95, totalLen + 0.4, 'steelDark', depth * 0.5 + 1.2, lowerH + 0.95, 0);
-
-  // Rooftop parapet wall
-  const roofY = lowerH + upperH + 0.25;
-  builder.addBox(depth + 0.4, 0.55, 0.35, 'concreteLight', 0, roofY + 0.275, -totalLen * 0.5);
-  builder.addBox(depth + 0.4, 0.55, 0.35, 'concreteLight', 0, roofY + 0.275, totalLen * 0.5);
-  builder.addBox(0.35, 0.55, totalLen, 'concreteLight', depth * 0.5 + 0.05, roofY + 0.275, 0);
-  builder.addBox(0.35, 0.55, totalLen, 'concreteLight', -depth * 0.5 - 0.05, roofY + 0.275, 0);
-
-  // Rooftop HVAC units, ducts & race-control comms dishes
-  for (let i = 0; i < 6; i++) {
-    const hz = -totalLen * 0.4 + i * 7.2;
-    builder.addBox(2.4, 1.15, 2.8, 'steelGrey', -1.2, roofY + 0.58, hz);
-    builder.addCylinder(0.48, 0.48, 0.22, 10, 'steelDark', -1.2, roofY + 1.25, hz - 0.6);
-    builder.addCylinder(0.48, 0.48, 0.22, 10, 'steelDark', -1.2, roofY + 1.25, hz + 0.6);
-  }
-  // Race-control central communications mast
-  builder.addCylinder(0.12, 0.18, 4.6, 8, 'steelGrey', 1.4, roofY + 2.3, 0);
-  builder.addBox(1.6, 0.14, 0.14, 'redAccent', 1.4, roofY + 4.1, 0);
-
-  // Pit-Wall Divider Slab (separates Pit Lane from Main Straight)
-  // Placed at x = +10.2m from pit building center (so pit apron + fast lane sit in between)
-  const pitWallX = 10.4;
-  builder.addBox(0.55, 1.15, totalLen + 4.0, 'concreteLight', pitWallX, 0.575, 0);
-  builder.addBox(0.62, 0.18, totalLen + 4.0, 'yellowPaint', pitWallX, 1.12, 0);
-  // Team pit-wall timing shelters (3 compact canopies along the wall)
-  for (const sz of [-12, 0, 12]) {
-    builder.addBox(1.35, 0.10, 4.2, 'steelDark', pitWallX - 0.45, 2.35, sz);
-    builder.addBox(0.08, 1.25, 0.08, 'steelGrey', pitWallX - 0.1, 1.72, sz - 1.9);
-    builder.addBox(0.08, 1.25, 0.08, 'steelGrey', pitWallX - 0.1, 1.72, sz + 1.9);
-    builder.addBox(0.35, 0.45, 3.6, 'garageDark', pitWallX - 0.45, 1.45, sz);
-  }
-
-  return builder.buildGroup('Asset3_PitComplex');
 }
 
 /**
@@ -714,80 +540,8 @@ function buildAsset6StartGantry(materialsMap) {
   return { group, setLightsState };
 }
 
-/**
- * Asset 7: Curved Glass Race-Control Building
- * Rounded-corner blue-glass office landmark on the outside of the final turn
- * entering Avenida da Amizade.
- */
-function buildAsset7CurvedGlassTower(materialsMap) {
-  const builder = new SectorMeshBuilder(27, materialsMap);
-
-  const width = 14.5;
-  const depth = 11.0;
-  const radius = 3.2;
-  const floors = 7;
-  const floorH = 3.2;
-  const totalH = floors * floorH; // 22.4m tall
-
-  // Helper to build a rounded-corner architectural footprint shape
-  const makeRoundedRectShape = (w, d, r) => {
-    const hw = w * 0.5;
-    const hd = d * 0.5;
-    const s = new THREE.Shape();
-    s.moveTo(-hw + r, -hd);
-    s.lineTo(hw - r, -hd);
-    s.absarc(hw - r, -hd + r, r, -Math.PI / 2, 0, false);
-    s.lineTo(hw, hd - r);
-    s.absarc(hw - r, hd - r, r, 0, Math.PI / 2, false);
-    s.lineTo(-hw + r, hd);
-    s.absarc(-hw + r, hd - r, r, Math.PI / 2, Math.PI, false);
-    s.lineTo(-hw, -hd + r);
-    s.absarc(-hw + r, -hd + r, r, Math.PI, Math.PI * 1.5, false);
-    return s;
-  };
-
-  // Ground podium lobby (slightly inset)
-  const podiumShape = makeRoundedRectShape(width + 1.2, depth + 1.2, radius + 0.4);
-  const podiumGeom = new THREE.ExtrudeGeometry(podiumShape, { depth: 3.4, bevelEnabled: false, curveSegments: 10 });
-  podiumGeom.rotateX(-Math.PI / 2);
-  builder.add(podiumGeom, 'concreteDark', 0, 0, 0);
-  podiumGeom.dispose();
-
-  // Main curved blue-glass curtain wall shaft (UV-mapped to Q3 of atlas)
-  const shaftShape = makeRoundedRectShape(width, depth, radius);
-  const shaftGeom = new THREE.ExtrudeGeometry(shaftShape, { depth: totalH, bevelEnabled: false, curveSegments: 12 });
-  shaftGeom.rotateX(-Math.PI / 2);
-  applyFacadeUVs(shaftGeom, totalH, 4, 2);
-  remapUVRegion(shaftGeom, ATLAS_UV.OFFICE_GLASS[0], ATLAS_UV.OFFICE_GLASS[1], ATLAS_UV.OFFICE_GLASS[2], ATLAS_UV.OFFICE_GLASS[3]);
-  builder.add(shaftGeom, 'atlasMat', 0, 3.2, 0);
-  shaftGeom.dispose();
-
-  // Protruding curved horizontal architectural spandrel bands per floor
-  const bandShape = makeRoundedRectShape(width + 0.5, depth + 0.5, radius + 0.25);
-  const bandGeom = new THREE.ExtrudeGeometry(bandShape, { depth: 0.42, bevelEnabled: false, curveSegments: 12 });
-  bandGeom.rotateX(-Math.PI / 2);
-  for (let f = 0; f <= floors; f++) {
-    builder.add(bandGeom, 'concreteLight', 0, 3.2 + f * floorH, 0);
-  }
-  bandGeom.dispose();
-
-  // Rooftop mechanical penthouse & parapet crown
-  const roofY = 3.2 + totalH + 0.42;
-  const crownShape = makeRoundedRectShape(width - 2.6, depth - 2.6, radius * 0.7);
-  const crownGeom = new THREE.ExtrudeGeometry(crownShape, { depth: 2.2, bevelEnabled: false, curveSegments: 10 });
-  crownGeom.rotateX(-Math.PI / 2);
-  builder.add(crownGeom, 'steelGrey', 0, roofY, 0);
-  crownGeom.dispose();
-
-  // Rooftop mast + red aviation beacon cap
-  builder.addCylinder(0.14, 0.22, 5.2, 8, 'steelGrey', 0, roofY + 2.2 + 2.6, 0);
-  builder.addBox(0.32, 0.32, 0.32, 'redAccent', 0, roofY + 7.45, 0);
-
-  return builder.buildGroup('Asset7_CurvedGlassTower');
-}
-
 // =========================================================================
 // 3. AVENIDA DA AMIZADE STAGE (ASPHALT, GRID BOXES, PIT LANE)
 // =========================================================================
 
-export { remapUVRegion, applyFacadeUVs, mergeGeometriesSafe, SectorMeshBuilder, ATLAS_UV, createGroupBAtlasTexture, createCrowdCutoutTexture, buildAsset3PitComplex, buildAsset4MainYellowGrandstand, buildAsset5SecondaryGrandstand, buildAsset6StartGantry, buildAsset7CurvedGlassTower };
+export { createGroupBAtlasTexture, buildAsset4MainYellowGrandstand, buildAsset5SecondaryGrandstand, buildAsset6StartGantry };

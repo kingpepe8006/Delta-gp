@@ -176,3 +176,4 @@ body.slider .steer.slide{display:block}body.slider .steer.buttons,body.tilt .ste
 @media (max-height:500px){
   #menu aside.panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;column-gap:12px;width:min(540px,66vw)}
 }
+#brakecue{display:none;position:absolute;left:50%;top:40%;transform:translateX(-50%);padding:6px 20px;border-radius:8px;background:#d8262c;color:#fff;font-weight:900;font-size:18px;letter-spacing:.12em;pointer-events:none}

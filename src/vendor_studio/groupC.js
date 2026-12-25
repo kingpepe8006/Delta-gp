@@ -1,7 +1,6 @@
 // Extracted from the provided Macau 2026 Group C studio (tools/extract_studios.py).
 import * as THREE from 'three';
 
-
 // =========================================================================
 // 0. GEOMETRY MERGE, UV ATLAS & SWEPT-DECK UTILITIES
 // =========================================================================
@@ -52,95 +51,6 @@ function mergeGeometriesSafe(geoms) {
   merged.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
   merged.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
   return merged;
-}
-
-/**
- * Sweeps a 2D closed profile [[rightOffset, upOffset], ...] along a 3D curve
- * using world-up stabilized frames so curved bridges never twist.
- * Profile points must be ordered CCW in the (right, up) plane for outward normals.
- */
-function createSweptProfileGeometry(curve, segments, profilePts, uvRect = null) {
-  const worldUp = new THREE.Vector3(0, 1, 0);
-  const tangent = new THREE.Vector3();
-  const right = new THREE.Vector3();
-  const localUp = new THREE.Vector3();
-  const center = new THREE.Vector3();
-
-  const rings = [];
-  for (let i = 0; i <= segments; i++) {
-    const t = i / segments;
-    curve.getPointAt(t, center);
-    curve.getTangentAt(t, tangent).normalize();
-    right.crossVectors(tangent, worldUp).normalize();
-    localUp.crossVectors(right, tangent).normalize();
-
-    const ring = [];
-    for (let p = 0; p < profilePts.length; p++) {
-      const [rx, ry] = profilePts[p];
-      ring.push([
-        center.x + right.x * rx + localUp.x * ry,
-        center.y + right.y * rx + localUp.y * ry,
-        center.z + right.z * rx + localUp.z * ry,
-      ]);
-    }
-    rings.push(ring);
-  }
-
-  const nPts = profilePts.length;
-  const positions = [];
-  const uvs = [];
-
-  const pushVert = (rIdx, pIdx) => {
-    const pt = rings[rIdx][pIdx % nPts];
-    positions.push(pt[0], pt[1], pt[2]);
-    uvs.push((rIdx / segments) * 4.0 % 1.0, pIdx / nPts);
-  };
-
-  for (let r = 0; r < segments; r++) {
-    for (let i = 0; i < nPts; i++) {
-      const next = (i + 1) % nPts;
-      // Outward-facing quads along the swept deck
-      pushVert(r, i);
-      pushVert(r + 1, i);
-      pushVert(r, next);
-
-      pushVert(r, next);
-      pushVert(r + 1, i);
-      pushVert(r + 1, next);
-    }
-  }
-
-  // Cap start & end rings
-  const addCap = (rIdx, reverse) => {
-    let cx = 0, cy = 0, cz = 0;
-    for (let i = 0; i < nPts; i++) {
-      cx += rings[rIdx][i][0];
-      cy += rings[rIdx][i][1];
-      cz += rings[rIdx][i][2];
-    }
-    cx /= nPts; cy /= nPts; cz /= nPts;
-    for (let i = 0; i < nPts; i++) {
-      const next = (i + 1) % nPts;
-      positions.push(cx, cy, cz);
-      uvs.push(0.5, 0.5);
-      if (reverse) {
-        pushVert(rIdx, next);
-        pushVert(rIdx, i);
-      } else {
-        pushVert(rIdx, i);
-        pushVert(rIdx, next);
-      }
-    }
-  };
-  addCap(0, false);
-  addCap(segments, true);
-
-  const geom = new THREE.BufferGeometry();
-  geom.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  geom.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-  geom.computeVertexNormals();
-  if (uvRect) remapUVRegion(geom, uvRect[0], uvRect[1], uvRect[2], uvRect[3]);
-  return geom;
 }
 
 /**
@@ -330,111 +240,6 @@ function createGroupCAtlasTexture() {
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
   return tex;
-}
-
-// =========================================================================
-// 2. GROUP C ASSET BUILDERS (ASSETS 8–10, ALL LAMBERT STATIC + SECTOR BUCKETED)
-// =========================================================================
-
-/**
- * Asset 8: Curved Concrete Pedestrian Overpass (Sector 3)
- * Swept concrete box-girder deck with chamfered soffit, continuous tubular
- * metal railings, and cylindrical concrete piers across Reservoir / Mandarin bends.
- */
-function buildAsset8CurvedConcreteOverpass(materialsMap) {
-  const builder = new SectorMeshBuilder(3, materialsMap);
-
-  // Gentle S-curve / sweeping arc spanning across the 14m road + sidewalks
-  const curve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-14.2, 5.45, -3.2),
-    new THREE.Vector3(-7.4, 5.95, -0.4),
-    new THREE.Vector3(0.0, 6.18, 1.0),
-    new THREE.Vector3(7.4, 5.95, 0.2),
-    new THREE.Vector3(14.2, 5.45, -2.4),
-  ]);
-
-  // Chamfered box-girder concrete deck profile in (right, up) plane
-  // Width at walkway = 3.2m, narrower soffit underneath = 2.0m, depth = 0.85m
-  const deckProfile = [
-    [-1.60, 0.00],  // left walkway edge
-    [-1.60, -0.24], // left fascia lip
-    [-1.02, -0.82], // left chamfered soffit
-    [1.02, -0.82],  // right chamfered soffit
-    [1.60, -0.24],  // right fascia lip
-    [1.60, 0.00],   // right walkway edge
-    [1.42, 0.14],   // right concrete curb
-    [-1.42, 0.14],  // left concrete curb
-  ];
-  const deckGeom = createSweptProfileGeometry(curve, 28, deckProfile, ATLAS_UV.CONCRETE_DECK);
-  builder.add(deckGeom, 'atlasMat');
-  deckGeom.dispose();
-
-  // Continuous tubular metal railings along both curved sides (top + mid rails + posts)
-  const worldUp = new THREE.Vector3(0, 1, 0);
-  const railSamples = 24;
-  for (const side of [-1, 1]) {
-    const topPts = [];
-    const midPts = [];
-    for (let i = 0; i <= railSamples; i++) {
-      const t = i / railSamples;
-      const pt = curve.getPointAt(t);
-      const tan = curve.getTangentAt(t).normalize();
-      const right = new THREE.Vector3().crossVectors(tan, worldUp).normalize();
-      const base = pt.clone().addScaledVector(right, side * 1.48);
-
-      topPts.push(base.clone().add(new THREE.Vector3(0, 1.18, 0)));
-      midPts.push(base.clone().add(new THREE.Vector3(0, 0.64, 0)));
-
-      // Vertical tubular stanchion posts every 2nd sample
-      if (i % 2 === 0) {
-        builder.addCylinder(0.036, 0.036, 1.18, 6, 'railMetal', base.x, base.y + 0.59, base.z);
-      }
-    }
-    const topCurve = new THREE.CatmullRomCurve3(topPts);
-    const midCurve = new THREE.CatmullRomCurve3(midPts);
-    const topTube = new THREE.TubeGeometry(topCurve, 26, 0.042, 6, false);
-    const midTube = new THREE.TubeGeometry(midCurve, 26, 0.028, 6, false);
-    builder.add(topTube, 'railMetal');
-    builder.add(midTube, 'railMetal');
-    topTube.dispose();
-    midTube.dispose();
-  }
-
-  // Cylindrical concrete piers with flared pier caps & plinth bases outside the road edges
-  const pierTs = [0.16, 0.84];
-  for (const t of pierTs) {
-    const pt = curve.getPointAt(t);
-    const pierH = pt.y - 0.80;
-    // Concrete footing plinth
-    builder.addCylinder(0.95, 1.05, 0.45, 12, 'concreteDark', pt.x, 0.225, pt.z);
-    // Main cylindrical concrete shaft
-    builder.addCylinder(0.56, 0.64, pierH, 14, 'concreteLight', pt.x, pierH * 0.5, pt.z);
-    // Flared capital collar supporting the box-girder soffit
-    builder.addCylinder(0.98, 0.58, 0.55, 14, 'concreteLight', pt.x, pierH - 0.22, pt.z);
-  }
-
-  // End concrete landing abutments + compact curved stair flights
-  for (const endIdx of [0, 1]) {
-    const pt = curve.getPointAt(endIdx);
-    const sign = endIdx === 0 ? -1 : 1;
-    // Abutment tower block
-    builder.addBox(3.4, pt.y + 0.1, 3.2, 'concreteLight', pt.x + sign * 1.4, (pt.y + 0.1) * 0.5, pt.z);
-    builder.addBox(3.6, 0.28, 3.4, 'concreteDark', pt.x + sign * 1.4, pt.y + 0.14, pt.z);
-    // Compact approach stair flight running parallel to road
-    const stairLen = 7.4;
-    const stairH = pt.y;
-    const stairPitch = Math.atan2(stairH, stairLen);
-    const diagLen = Math.hypot(stairLen, stairH);
-    const sx = pt.x + sign * 1.8;
-    const sz = pt.z - stairLen * 0.5 - 1.4;
-    builder.addBox(2.2, 0.42, diagLen, 'concreteLight', sx, stairH * 0.5, sz, stairPitch, 0, 0);
-    // Stair side parapets
-    for (const ps of [-1, 1]) {
-      builder.addBox(0.14, 1.05, diagLen, 'concreteDark', sx + ps * 1.06, stairH * 0.5 + 0.55, sz, stairPitch, 0, 0);
-    }
-  }
-
-  return builder.buildGroup('Asset8_CurvedConcreteOverpass');
 }
 
 /**
@@ -627,4 +432,4 @@ function buildAsset10LisboaSponsorArch(materialsMap) {
 // 3. MACAU CORRIDOR ROAD STAGE (AVENIDA → RESERVOIR SWEEP → LISBOA APEX)
 // =========================================================================
 
-export { remapUVRegion, mergeGeometriesSafe, createSweptProfileGeometry, SectorMeshBuilder, ATLAS_UV, createGroupCAtlasTexture, buildAsset8CurvedConcreteOverpass, buildAsset9TrussFootbridge, buildAsset10LisboaSponsorArch };
+export { createGroupCAtlasTexture, buildAsset9TrussFootbridge, buildAsset10LisboaSponsorArch };
