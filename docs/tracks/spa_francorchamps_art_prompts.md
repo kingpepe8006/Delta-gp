@@ -3,7 +3,7 @@
 These prompts describe the delivered atlases, for regenerating them. They are not the prompts that made the originals.
 
 Shared rules: photographic, evenly lit, straight-on orthographic, 3:4 sheet (864×1152), artwork in the top 864×896, no watermark,
-no real brands or logos. Cell boxes in `data/spa_francorchamps/build_spa_francorchamps_textures.py` must be updated if the layout moves.
+no real brands or logos. Cell boxes in `tools/build_spa_francorchamps_textures.py` must be updated if the layout moves.
 
 | Atlas | Prompt |
 |---|---|

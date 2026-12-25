@@ -20,8 +20,9 @@ Keyboard: arrows/WASD, Shift boost, Space DRS, C camera, B look back, R reset, P
 
 ## Layout
     data/macau           OSM GeoPackage, verified CSVs, reference video links (not shipped in the APK)
+    data/spa_francorchamps  centreline, verified specs, reference video links (not shipped in the APK)
     tools                extract_sectors.py (map), prep_textures.py, extract_studios.py
-    public               banners, textures/low, textures/high, tracks/macau/sectors
+    public               banners, textures/low, textures/high, models/tracks, tracks/<id>/sectors
     src/config store     presets, defaults, central state
     src/audio physics    synth; car, AI, timing/modes/ghosts
     src/scene tracks     renderer, camera, culling; circuit model and world builder
@@ -34,11 +35,14 @@ The layout follows real OSM roads and is scaled to 6.120 km. Elevation is modell
 available at build time) and most building heights are estimated, because OSM has few of them.
 Map data (c) OpenStreetMap contributors, ODbL.
 
+Spa-Francorchamps uses the TUMFTM racetrack-database centreline (LGPL-3.0); its elevation is modelled by hand.
+
 ## Downloads
 
 | Version | File | Status |
 |---|---|---|
-| 1.1.4 | [releases/DeltaGP-1.1.4.apk](releases/DeltaGP-1.1.4.apk) | **Current.** Rival AI rewritten: no left-right twitching behind slower cars, passing side is held briefly and falls back to the other side when blocked, side-by-side cars keep clearance and take priority over passing, a pass only goes into a clear lane, braking starts earlier from closing speed, rubber-banding ramps smoothly and stops at the finish, rivals no longer crab sideways when stopped, and the track edge is checked against the current section. |
+| 1.2.0 | [releases/DeltaGP-1.2.0.apk](releases/DeltaGP-1.2.0.apk) | **Current.** Adds Spa-Francorchamps. Signed with a new key: uninstall 1.1.4 or older before installing (saved records are lost). |
+| 1.1.4 | [releases/DeltaGP-1.1.4.apk](releases/DeltaGP-1.1.4.apk) | Older. Rival AI rewritten: no left-right twitching behind slower cars, passing side is held briefly and falls back to the other side when blocked, side-by-side cars keep clearance and take priority over passing, a pass only goes into a clear lane, braking starts earlier from closing speed, rubber-banding ramps smoothly and stops at the finish, rivals no longer crab sideways when stopped, and the track edge is checked against the current section. |
 | 1.1.3 | [releases/DeltaGP-1.1.3.apk](releases/DeltaGP-1.1.3.apk) | Previous. Car handling reworked: wall hits cost speed once per collision (not every tick), braking steers smoothly, tighter 4.8 m low-speed turning radius, grip budget shared between braking/throttle and cornering with a kerb penalty, engine braking when lifting off, reverse only after holding brake at a stop, speed-dependent steering rate, and slip that builds only near the grip limit. |
 | 1.1.2 | [releases/DeltaGP-1.1.2.apk](releases/DeltaGP-1.1.2.apk) | Older. Menu and settings CSS rebuilt on a cleaner layout: settings columns fit any phone width with no clipping, the switch is redrawn with a sliding thumb (OFF left and muted, ON right and glowing), and the left setup panel scrolls to RIVALS. |
 | 1.1.1 | [releases/DeltaGP-1.1.1.apk](releases/DeltaGP-1.1.1.apk) | Older. Switches redone: OFF thumb left and muted, ON thumb right with a glowing accent. Left setup panel scrolls so RIVALS is reachable. Settings rows no longer overflow on phone-width screens. |
@@ -47,4 +51,4 @@ Map data (c) OpenStreetMap contributors, ODbL.
 | 1.0.1 | Not kept | Superseded. Sector split and texture tiers, wall hits cost speed, AI, ghost, fence, camera and menu fixes, Android back opens pause. |
 | 1.0.0 (Macau Guia GP) | [releases/MacauGuiaGP-1.0.0-original.apk](releases/MacauGuiaGP-1.0.0-original.apk) | Original, kept unchanged. Package `com.macauguia.gp`. |
 
-All APKs are signed with the private release key, which is not in this repo.
+APKs up to 1.1.4 are signed with the original release key, 1.2.0 onwards with a new one. Neither key is in this repo.

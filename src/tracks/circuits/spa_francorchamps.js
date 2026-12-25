@@ -42,7 +42,7 @@ export default {
 
   async load(getJSON, tier) {
     const data = await getJSON(manifest.meta);
-    const dir = manifest.meta.replace('meta.json', '');
+    const dir = manifest.meta.replace('map.json', 'sectors/');
     const [sectors, textures, { models, fallback }] = await Promise.all([
       Promise.all(Array.from({ length: data.sectors }, (_, i) => getJSON(`${dir}sector_${two(i)}.json`))),
       loadTextures(tier),

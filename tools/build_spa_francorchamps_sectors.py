@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build public/sectors/spa_francorchamps/ (meta.json + 32 sector files). Standard library only, runs in Colab.
+"""Build public/tracks/spa_francorchamps/ (map.json + 32 sector files). Standard library only, runs in Colab.
 
 Default input: centerline_tumftm.csv (TUMFTM racetrack-database, LGPL-3.0, local metres) with hand-keyed elevation,
 so the output is flagged placeholder_loop.
@@ -11,8 +11,8 @@ centerline.geojson is one closed LineString in lon/lat, drawn in driving directi
 import argparse, json, math, os, random
 
 ID = 'spa_francorchamps'
-HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(os.path.dirname(HERE))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+HERE = f'{ROOT}/data/{ID}/extracted_official_data'
 LENGTH, SECTORS, STEP, CELL, SHOULDER = 7004.0, 32, 3.0, 14, 1.4
 
 ap = argparse.ArgumentParser()
@@ -298,8 +298,8 @@ for s0 in range(0, int(LENGTH), 9):
 NAMES = [(0, 'Start / Finish Straight'), (330, 'La Source'), (600, 'Endurance Pits'), (900, 'Eau Rouge'), (1060, 'Raidillon'),
          (1350, 'Kemmel Straight'), (2270, 'Les Combes'), (2620, 'Malmedy'), (2900, 'Bruxelles'), (3250, "Speaker's Corner"),
          (3680, 'Pouhon'), (4420, 'Fagnes'), (4850, 'Stavelot'), (5300, 'Paul Frère'), (5850, 'Blanchimont'), (6600, 'Bus Stop')]
-out = f'{ROOT}/public/sectors/{ID}'
-os.makedirs(out, exist_ok=True)
+out = f'{ROOT}/public/tracks/{ID}'
+os.makedirs(f'{out}/sectors', exist_ok=True)
 
 
 def dump(obj, name):
@@ -324,7 +324,7 @@ for p in props:
 for k, sec in enumerate(secs):
     half = max(t[3] for t in sec['track']) / 2
     sec['bounds'] = {'leftMax': round(half, 2), 'rightMax': round(half, 2)}
-    dump(sec, f'sector_{k:02d}.json')
+    dump(sec, f'sectors/sector_{k:02d}.json')
 dump({
     'id': ID, 'name': 'Spa-Francorchamps', 'city': 'Stavelot', 'lengthM': LENGTH, 'sectors': SECTORS,
     'placeholder_loop': not (args.dem and args.centerline),
@@ -333,7 +333,7 @@ dump({
     'tunnelZones': [],
     'sections': [[min(N - 1, int(s / LENGTH * N)), n] for s, n in NAMES],
     'terrain': {'x0': round(x0, 1), 'z0': round(z0, 1), 'cell': CELL, 'nx': nx, 'nz': nz, 'h': [round(h, 1) for h in H]},
-}, 'meta.json')
+}, 'map.json')
 grade = max((E[(i + 10) % N] - E[i]) / (10 * LENGTH / N) for i in range(N))
 print(f'N={N} sectors={SECTORS} sector_m={LENGTH/SECTORS:.0f} rise={max(E)-min(E):.1f} max_grade={grade*100:.1f}% '
       f'measured={measured:.0f} trees={len(trees)} props={len(props)} models_used={len({p[0] for p in props})}/{len(DIMS)} skipped={skipped[:8]} ({len(skipped)})')

@@ -4,7 +4,7 @@ import sys, os
 from PIL import Image, ImageChops, ImageFilter
 
 ID = 'spa_francorchamps'
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = sys.argv[1]
 NAMES = ['01_road_and_kerbs', '02_barriers_and_fencing', '02b_fencing_alpha', '03_ardennes_architecture',
          '04_signage_stands_crowd', '05_flora_and_details']

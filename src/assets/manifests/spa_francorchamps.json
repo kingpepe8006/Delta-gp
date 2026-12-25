@@ -1,6 +1,6 @@
 {
  "id": "spa_francorchamps",
- "meta": "sectors/spa_francorchamps/meta.json",
+ "meta": "tracks/spa_francorchamps/map.json",
  "textureDir": "textures/{tier}/spa_francorchamps",
  "textures": [
   "asphalt",
