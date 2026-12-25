@@ -25,6 +25,8 @@ const persist = () => store.persist();
 const preset = PRESETS[settings.quality];
 
 async function boot() {
+  const circuit = MAPS.find((m) => m.id === mapId);
+  $('loading').style.backgroundImage = `linear-gradient(180deg,rgba(7,10,18,.1),rgba(7,10,18,.94)),url('${circuit.banner}')`;
   const scene = new THREE.Scene();
   let hide = () => {};
   const view = createRenderer($('gl'), preset, settings, () => hide());
@@ -32,8 +34,8 @@ async function boot() {
 
   progress(0.05, 'Loading textures…');
   const tex = await loadTextures(preset.textures, (p) => progress(0.05 + p * 0.3));
-  progress(0.4, 'Surveying Macau…');
-  const data = await loadMap(mapId);
+  progress(0.4, `Surveying ${circuit.city}…`);
+  const data = await loadMap(mapId, preset.textures);
   const track = new Track(data);
   progress(0.55, 'Building the city…');
   await paintFrame();

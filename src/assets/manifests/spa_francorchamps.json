@@ -1,0 +1,331 @@
+{
+ "id": "spa_francorchamps",
+ "meta": "sectors/spa_francorchamps/meta.json",
+ "textureDir": "textures/{tier}/spa_francorchamps",
+ "textures": [
+  "asphalt",
+  "asphalt_patch",
+  "kerb",
+  "runoff_green",
+  "armco",
+  "blocks",
+  "concrete",
+  "tyres",
+  "fence",
+  "rock",
+  "stonewall",
+  "pit",
+  "chalet",
+  "sponsors",
+  "crowd",
+  "spruce",
+  "birch",
+  "fern",
+  "gravel",
+  "grass"
+ ],
+ "modelDir": "models/tracks/spa_francorchamps",
+ "modelPrefix": "spa_",
+ "models": {
+  "access_tunnel_portal": {
+   "min": [
+    -7.83,
+    -4,
+    -4
+   ],
+   "max": [
+    7.83,
+    6.5,
+    7.4
+   ]
+  },
+  "ardennes_deciduous_card": {
+   "min": [
+    -5.1,
+    -1,
+    -4.3
+   ],
+   "max": [
+    4.9,
+    12.8,
+    4.6
+   ]
+  },
+  "ardennes_spruce_card": {
+   "min": [
+    -4.29,
+    -1,
+    -4.27
+   ],
+   "max": [
+    4.41,
+    15.9,
+    4.42
+   ]
+  },
+  "ardennes_village_house": {
+   "min": [
+    -5.95,
+    -4,
+    -5.06
+   ],
+   "max": [
+    5.95,
+    9,
+    5.06
+   ]
+  },
+  "armco_segment_10m": {
+   "min": [
+    -5,
+    -0.2,
+    -0.16
+   ],
+   "max": [
+    5,
+    0.75,
+    0.16
+   ]
+  },
+  "braking_marker_board": {
+   "min": [
+    -0.6,
+    -0.2,
+    -0.03
+   ],
+   "max": [
+    0.6,
+    1,
+    0.03
+   ]
+  },
+  "catch_fence_10m": {
+   "min": [
+    -5,
+    -0.2,
+    -0.16
+   ],
+   "max": [
+    5,
+    3.55,
+    0.48
+   ]
+  },
+  "eau_rouge_culvert_bridge": {
+   "min": [
+    -14.1,
+    -6,
+    -8.4
+   ],
+   "max": [
+    14.1,
+    6.05,
+    8.4
+   ]
+  },
+  "endurance_pit_module": {
+   "min": [
+    -10,
+    -4,
+    -6.1
+   ],
+   "max": [
+    10,
+    8.41,
+    6.14
+   ]
+  },
+  "f1_pit_building_module": {
+   "min": [
+    -12.1,
+    -4,
+    -7.1
+   ],
+   "max": [
+    12.1,
+    12.7,
+    10.1
+   ]
+  },
+  "fern_shrub_cluster": {
+   "min": [
+    -0.71,
+    -0.4,
+    -1.26
+   ],
+   "max": [
+    0.71,
+    1.5,
+    1.26
+   ]
+  },
+  "fictional_billboard_8m": {
+   "min": [
+    -4.02,
+    -0.2,
+    -1.06
+   ],
+   "max": [
+    4.02,
+    1.42,
+    0.07
+   ]
+  },
+  "gold1_main_grandstand": {
+   "min": [
+    -25.5,
+    -2,
+    -8.87
+   ],
+   "max": [
+    25.5,
+    14.46,
+    9.27
+   ]
+  },
+  "marshal_post_box": {
+   "min": [
+    -1.3,
+    -0.5,
+    -1.11
+   ],
+   "max": [
+    1.3,
+    2.7,
+    1.23
+   ]
+  },
+  "paddock_hospitality_unit": {
+   "min": [
+    -8.2,
+    -2,
+    -5.3
+   ],
+   "max": [
+    8.2,
+    7.55,
+    6.1
+   ]
+  },
+  "pit_wall_canopy_12m": {
+   "min": [
+    -6.1,
+    -0.2,
+    -1.37
+   ],
+   "max": [
+    6.1,
+    3.23,
+    1.28
+   ]
+  },
+  "raidillon_chalet_landmark": {
+   "min": [
+    -7.7,
+    -4,
+    -5.76
+   ],
+   "max": [
+    7.7,
+    11.2,
+    6.6
+   ]
+  },
+  "raidillon_grandstand": {
+   "min": [
+    -30.5,
+    -4,
+    -9.63
+   ],
+   "max": [
+    30.5,
+    17.97,
+    10.83
+   ]
+  },
+  "shale_cliff_embankment_30m": {
+   "min": [
+    -15,
+    -8,
+    -6
+   ],
+   "max": [
+    15,
+    18.85,
+    8.52
+   ]
+  },
+  "sponsor_bridge_kemmel": {
+   "min": [
+    -11,
+    -2,
+    -1.89
+   ],
+   "max": [
+    11,
+    9,
+    2.27
+   ]
+  },
+  "start_finish_gantry": {
+   "min": [
+    -10.07,
+    -2,
+    -0.91
+   ],
+   "max": [
+    10.07,
+    9.4,
+    1.04
+   ]
+  },
+  "tecpro_wall_6m": {
+   "min": [
+    -3.01,
+    -0.2,
+    -0.36
+   ],
+   "max": [
+    3.01,
+    1.03,
+    0.36
+   ]
+  },
+  "timing_gantry_light": {
+   "min": [
+    -9.15,
+    -2,
+    -0.45
+   ],
+   "max": [
+    9.15,
+    8.15,
+    0.53
+   ]
+  },
+  "tire_wall_4m": {
+   "min": [
+    -2,
+    -0.12,
+    -0.52
+   ],
+   "max": [
+    2,
+    0.92,
+    0.52
+   ]
+  },
+  "uniroyal_style_timing_tower": {
+   "min": [
+    -4.3,
+    -4,
+    -4.3
+   ],
+   "max": [
+    4.3,
+    25.8,
+    4.3
+   ]
+  }
+ }
+}

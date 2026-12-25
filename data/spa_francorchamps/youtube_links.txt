@@ -1,0 +1,37 @@
+# Delta GP - spa_francorchamps - Stage 1 Visual Reference Links
+# Audited from onboard video frames for track modeling, materials, props, and flora.
+
+# 1. Modern F1 T-Cam (2025 Belgian GP Pole - Lando Norris, McLaren, 2025-07-26)
+# Lap: 1:40.562 (S1 30.005 | S2 42.579 | S3 27.978)
+# Angle: High T-cam | Lighting: Sunny/partly cloudy (dry)
+# Key refs: 2025 red/yellow Belgian kerbs, updated bright-yellow Bus Stop T18 runoff,
+# green asphalt borders, Raidillon cantilevered grandstand, dark resurfaced asphalt, Ardennes spruce skyline.
+http://www.youtube.com/watch?v=dO7UdNWjtsw
+
+# 2. Visor / Helmet Cam POV (Classic F1 Benetton B198 Showrun - Bakir Begovic, Belgian GP 2024)
+# Angle: Low driver eye-level visor cam | Lighting: Bright direct sun
+# Key refs: True verticality and blind crest of Eau Rouge / Raidillon, Endurance race control tower,
+# 2024 light-blue Bus Stop runoff, catch-fence heights along Kemmel Straight, bright sunlit conifer/deciduous contrast.
+http://www.youtube.com/watch?v=uwO-Qp8-9_c
+
+# 3. GT3 Cockpit POV (Porsche 992 GT3 Cup Pre-Season Test - Dirk Schouten, 2023-04-09)
+# Angle: Interior cockpit cam | Lighting: Overcast / damp patches (early spring)
+# Key refs: CLEAN PERMANENT CIRCUIT STATE (no temporary F1 sponsor wraps) — reveals permanent
+# alternating red/yellow tyre walls and barriers, bare galvanized triple-rail Armco, fresh gravel traps,
+# teal-green runoff strips, damp asphalt patches, and bare deciduous + evergreen spruce forest mix.
+http://www.youtube.com/watch?v=8_0iCbtBJGw
+
+# 4. Modern F1 T-Cam (2023 Belgian GP Qualifying - Max Verstappen, Red Bull, 2023-07-28)
+# Lap: 1:46.168 (S1 31.204 | S2 45.697 | S3 29.267)
+# Angle: High T-cam | Lighting: Drying track / mixed sun & clouds
+# Key refs: Wet-to-dry PBR asphalt roughness contrast (shiny damp off-line vs matte dry racing line),
+# longitudinal asphalt paving seams, 2023 light-blue Bus Stop runoff, white Belgian chalet at La Source.
+http://www.youtube.com/watch?v=Zk3SUXcVsd8
+
+# --- Recommended Extra Search Queries (Not Yet Sourced) ---
+# Aerial / Helicopter Overview:
+#   "Spa-Francorchamps" helicopter OR drone aerial tour 4K 2024 OR 2025
+# Track Walk / Pit Buildings & Paddock:
+#   "Spa-Francorchamps" track walk 4K La Source Eau Rouge Raidillon
+# Grandstand & Spectator Walkaround:
+#   "Spa-Francorchamps" Raidillon grandstand walkaround OR tour 2024

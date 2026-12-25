@@ -15,6 +15,7 @@ export const TIMES = {
 };
 
 export function buildWorld(scene, track, data, tex, settings, preset) {
+  if (data.builder) return data.builder(scene, track, data, tex, settings, preset);
   seed = 1234;
   const night = settings.time === 'night', T = TIMES[settings.time];
   const mats = createMaterials(tex, night);
