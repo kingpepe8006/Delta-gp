@@ -1,5 +1,5 @@
 export const TOP_SPEED = 89;
-export const latAccel = (v) => 17 + 0.0036 * v * v;
+export const latAccel = (v) => 17 + 0.0025 * v * v; // 2026 cars: about 30% less downforce
 export const wrapAngle = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 export const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
@@ -41,12 +41,12 @@ export class Track {
     this.speed = new Float32Array(N);
     for (let i = 0; i < N; i++) {
       const k = Math.abs(this.k[i]) * 0.92;
-      this.speed[i] = k > 0.0037 ? Math.max(13, Math.min(TOP_SPEED, Math.sqrt(17 / (k - 0.0036)))) : TOP_SPEED;
+      this.speed[i] = k > 0.0027 ? Math.max(13, Math.min(TOP_SPEED, Math.sqrt(17 / (k - 0.0025)))) : TOP_SPEED;
     }
     for (let p = 0; p < 2; p++)
       for (let i = N - 1; i >= 0; i--) {
         const n = this.speed[(i + 1) % N];
-        this.speed[i] = Math.min(this.speed[i], Math.sqrt(n * n + 2 * 24 * this.seg[i]));
+        this.speed[i] = Math.min(this.speed[i], Math.sqrt(n * n + 2 * 18 * this.seg[i]));
       }
     this.sections = data.sections.map(([i, name]) => ({ s: this.s[i], name }));
   }

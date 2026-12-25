@@ -1,7 +1,15 @@
-import { TOP_SPEED, wrapAngle, clamp } from '../tracks/track.js';
+import { TOP_SPEED, latAccel, wrapAngle, clamp } from '../tracks/track.js';
 
 const GEARS = [0, 24, 34, 45, 55, 65, 74, 82, 92]; // upper speed (m/s) of each gear
 const STEP_HZ = 120; // the fixed physics step; wall correction is scaled from it so it stays dt-independent
+
+// 2026 car. Acceleration, braking and top speed are tuned to published reference figures; CoG height and
+// tyre behaviour are estimates, because teams do not publish them.
+const WHEELBASE = 3.4, COG_HEIGHT = 0.3; // metres
+export const DRAG = 0.00119, DRAG_STRAIGHT = 0.001; // cornering wing setting and Straight Mode
+export const traction = (v) => 10.8 + 0.0012 * v * v; // rear tyres; downforce helps as speed rises
+export const brakeForce = (v) => 17 + 0.0022 * v * v;
+const ICE = 540, ELECTRIC = 540; // power per unit mass (W/kg), about a 50/50 split
 
 /** Smooth 0→1 ramp between a and b (no step-function snaps). */
 const smooth = (x, a, b) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -10,13 +18,14 @@ export class Vehicle {
   constructor(track) {
     this.track = track;
     this.loc = {}; this.frame = {};
+    this.tyreHeat = 0; this.tyreWear = 0; // kept through a rescue, fresh with every new session
     this.reset(0, 0, 0);
   }
 
   reset(s, d, speed) {
     const f = this.track.at(s, d);
     Object.assign(this, { x: f.x, z: f.z, y: f.y, heading: f.heading, v: speed, steer: 0, slip: 0, idx: f.i, s: this.track.wrapS(s), d,
-      wallTime: 0, revHold: 0, gear: 1, rpm: 0.2, energy: 1, impact: 0, scrape: false, onKerb: false, squeal: 0, drsOpen: false, braking: 0, throttle: 0, boosting: false });
+      load: 0, wallTime: 0, revHold: 0, gear: 1, rpm: 0.2, energy: 1, impact: 0, scrape: false, onKerb: false, squeal: 0, drsOpen: false, braking: 0, throttle: 0, boosting: false });
   }
 
   drsAllowed() {
@@ -57,27 +66,42 @@ export class Vehicle {
 
     this.boosting = input.boost && this.energy > 0.01 && throttle > 0 && v > 5;
     if (this.boosting) this.energy = Math.max(0, this.energy - dt * 0.13);
-    else this.energy = Math.min(1, this.energy + dt * (brake > 0.1 && v > 20 ? 0.18 : 0.012));
+    else {
+      // Recharge: braking, lifting off, part throttle, and clipping at the end of long straights
+      const regen = v <= 20 ? 0.012 : brake > 0.1 ? 0.18 : throttle < 0.1 ? 0.06 : throttle < 0.9 ? 0.03 : v > 85 ? 0.025 : 0.012;
+      this.energy = Math.min(1, this.energy + dt * regen);
+    }
+
+    // Tyres: warm up, hold their peak, then lose a little grip with wear.
+    this.tyreHeat = Math.min(1, this.tyreHeat + (dt * clamp(av / 50, 0, 1)) / 25);
+    this.tyreWear = Math.min(0.05, this.tyreWear + dt * av * (0.4 + this.load * this.load) * 0.0000016);
+    const tyre = (0.95 + 0.05 * this.tyreHeat) * (1 - this.tyreWear);
+    // Friction circle: whatever cornering is using is not available for braking or traction.
+    const cornering = Math.min(1, this.load);
 
     // Longitudinal acceleration (m/s²)
     let a = 0;
     if (v >= -0.05) {
-      let drive = Math.min(14.5, 1000 / Math.max(av, 1)) * throttle;
-      if (this.boosting) drive += Math.min(5, 210 / Math.max(av, 1));
+      const deploy = 1 - 0.55 * smooth(av, 78, 95); // electric power tapers at high speed unless boosting
+      const power = ICE + ELECTRIC * (this.boosting ? 1.25 : deploy);
+      const grip = traction(av) * tyre * Math.sqrt(1 - 0.5 * cornering * cornering) + (this.boosting ? 1.5 : 0);
+      let drive = Math.min(grip, power / Math.max(av, 1)) * throttle;
       if (opts.manual && av >= hi) drive = 0; // rev limiter
       if (this.scrape) drive *= 0.6; // barrier rubbing only costs traction while the car is actually scraping
-      a = drive - (this.drsOpen ? 0.001 : 0.00128) * v * v - (v > 0.1 ? 0.5 : 0);
+      a = drive - (this.drsOpen ? DRAG_STRAIGHT : DRAG) * v * v - (v > 0.1 ? 0.5 : 0);
       // engine braking: lifting off at speed with high rpm slows the car noticeably
       if (v > 0.1) a -= (1 - throttle) * clamp((av - 20) / 50, 0, 1) * (0.6 + 1 * this.rpm);
-      a -= brake * (27 + 0.0028 * v * v);
+      a -= brake * brakeForce(av) * tyre * Math.sqrt(1 - 0.55 * cornering * cornering);
     }
 
     // Grip budget (m/s²). Mechanical grip at low speed, downforce adds grip with v²,
     // and a sliver is lost on kerbs. Longitudinal use (|a|) takes its share off the
     // lateral budget (traction circle) but never more than 15%, so steering stays alive.
-    const grip = 17 + 0.0036 * av * av; // mechanical base plus downforce, which grows with v²
+    const grip = latAccel(av) * tyre; // mechanical base plus downforce, which grows with v²
     const used = clamp(Math.abs(a) / (grip * 1.4), 0, 1);
-    const lat = grip * (this.onKerb ? 0.95 : 1) * (0.85 + 0.15 * Math.sqrt(1 - used * used));
+    // Load transfer: the harder the car pitches, the more unevenly the tyres share the load.
+    const transfer = clamp((Math.abs(a) * COG_HEIGHT) / (WHEELBASE * 9.81), 0, 0.4);
+    const lat = grip * (this.onKerb ? 0.95 : 1) * (0.82 + 0.18 * Math.sqrt(1 - used * used)) * (1 - 0.06 * transfer);
 
     // Longitudinal integration. Reverse engages only after holding brake at a stop, then persists while reversing.
     let nv = v + a * dt;
@@ -86,13 +110,13 @@ export class Vehicle {
     if (pressing && (this.revHold > 0.35 || v < -0.05)) nv = Math.max(-9, v - 7 * dt);
     else if (v >= 0 && nv < 0) nv = 0;
     else if (v < 0) nv = Math.min(0, v + (throttle > 0 ? 18 : 5) * dt);
-    this.v = clamp(nv, -9, TOP_SPEED + 6);
+    this.v = clamp(nv, -9, TOP_SPEED + 11);
     this.braking = brake; this.throttle = throttle;
 
     // Yaw: limited by the minimum turning radius (4.8 m) at low speed and by the grip budget at speed.
     const maxYaw = Math.min(av / 4.8, lat / Math.max(av, 6));
-    // Braking shaves a little steering authority, ramped in so it never snaps mid-corner.
-    const brakeGrip = 1 - 0.14 * smooth(brake, 0.35, 0.9) * smooth(av, 25, 55);
+    // Light braking loads the front and helps turn-in; heavy braking costs steering. Both ramp in smoothly.
+    const brakeGrip = 1 + 0.04 * smooth(brake, 0.05, 0.3) * (1 - smooth(brake, 0.3, 0.6)) - 0.14 * smooth(brake, 0.45, 0.95) * smooth(av, 25, 55);
     let yaw = -this.steer * maxYaw * brakeGrip * (v < 0 ? -1 : 1);
 
     const ahead = t.at(this.s + clamp(av * 0.28, 5, 24), 0, this.frame);
@@ -109,9 +133,11 @@ export class Vehicle {
     this.heading = wrapAngle(this.heading + yaw * dt);
 
     const load = (av * Math.abs(yaw)) / lat;
+    this.load = load;
     this.squeal = av > 14 ? clamp((load - 0.78) * 4, 0, 1) + (brake > 0.85 && av > 25 ? 0.4 : 0) : 0;
     // Slip builds only near the grip limit: the travel direction lags the nose by up to ~3.4°.
-    const edge = clamp((load - 0.8) / 0.2, 0, 1);
+    // an unloaded rear under braking starts to slide a little earlier
+    const edge = clamp((load - 0.8 + 0.12 * smooth(brake, 0.5, 1)) / 0.2, 0, 1);
     this.slip += (Math.sign(yaw) * edge * 0.06 - this.slip) * Math.min(1, dt * 8);
 
     const travel = this.heading - this.slip;

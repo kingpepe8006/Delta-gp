@@ -1,7 +1,9 @@
 import { clamp } from '../tracks/track.js';
+import { DRAG, traction } from './vehicle.js';
 
 export const DIFFICULTY = { rookie: 0.96, pro: 1.06, legend: 1.15 };
 
+const GRIP_MARGIN = 0.935;  // rivals do not model tyre warm-up or load transfer, so hold them back to match
 const PASS_OFFSET = 2.5;   // lateral distance from the car being passed
 const SIDE_OFFSET = 2.4;   // lateral clearance kept from a car alongside
 const PASS_DEADZONE = 0.6; // |threat.d| below this = centred, so the pass side is kept by relative position
@@ -40,7 +42,7 @@ export class AIDriver {
       rubber = 1 + 0.035 * clamp((-gapToPlayer - 160) / 40, 0, 1) - 0.035 * clamp((gapToPlayer - 200) / 40, 0, 1);
     }
 
-    let target = t.speed[t.index(t.wrapS(this.s + this.v * 0.12))] * this.skill * rubber;
+    let target = t.speed[t.index(t.wrapS(this.s + this.v * 0.12))] * this.skill * rubber * GRIP_MARGIN;
     if (this.finishTime !== null) target = Math.min(target, 40);
     let lane = t.line[t.index(t.wrapS(this.s + 8))] + this.bias;
 
@@ -54,7 +56,7 @@ export class AIDriver {
       if (gap > L / 2) gap -= L;
       const side = this.d - o.d;
       const dv = Math.max(0, this.v - o.v);
-      const stopDist = dv * dv / 60; // distance to shed dv at 30 m/s²
+      const stopDist = dv * dv / 48; // distance to shed dv at 24 m/s²
       if (gap > 0 && gap < 6 + this.v * 0.22 + stopDist && Math.abs(side) < 2.3 && gap < threatGap) {
         threat = o; threatGap = gap;
       }
@@ -78,9 +80,10 @@ export class AIDriver {
     }
 
     if (raceTime >= this.react) {
-      const rawUp = Math.min(14, (880 + 180 * this.skill) / Math.max(this.v, 1)) - 0.00125 * this.v * this.v;
+      // the same traction, power and drag as the player, with a small edge or deficit for skill
+      const rawUp = Math.min(traction(this.v), (820 + 180 * this.skill) / Math.max(this.v, 1)) - DRAG * this.v * this.v;
       const up = Math.max(-30, rawUp); // aero drag at high speed must not invert the clamp bounds
-      this.v += clamp(target - this.v, -30 * dt, up * dt);
+      this.v += clamp(target - this.v, -24 * dt, up * dt);
       if (this.v < 0) this.v = 0;
       // Lateral speed fades to zero as the car stops, so a stationary car does not crab sideways.
       const latMax = Math.min(3.2, 0.4 + this.v * 0.12) * clamp(this.v, 0, 1);
