@@ -34,6 +34,11 @@ The layout follows real OSM roads and is scaled to 6.120 km. Elevation is modell
 available at build time) and most building heights are estimated, because OSM has few of them.
 Map data (c) OpenStreetMap contributors, ODbL.
 
-## Download
+## Downloads
 
-Signed build: [releases/DeltaGP-1.0.2.apk](releases/DeltaGP-1.0.2.apk). Signed with the private release key, which is not in this repo.
+| Version | File | Status |
+|---|---|---|
+| 1.0.2 (Delta GP) | [releases/DeltaGP-1.0.2.apk](releases/DeltaGP-1.0.2.apk) | Current. Package `com.deltagp.gp` |
+| 1.0.0 (Macau Guia GP) | [releases/MacauGuiaGP-1.0.0-original.apk](releases/MacauGuiaGP-1.0.0-original.apk) | Original, kept unchanged. Package `com.macauguia.gp` |
+
+Both are signed with the private release key, which is not in this repo.
