@@ -1,0 +1,15 @@
+street_or_junction_name,role_or_context_verified,region,category
+Avenida Panorâmica do Lago Sai Van,Sai Van Lake waterfront 5-lane road connecting to Sai Van Bridge,Macau Peninsula,arterial_road
+Avenida do Dr. Rodrigo Rodrigues,ZAPE end of Guia Pedestrian Tunnel (near Estrada dos Parses & Orient Arch),Macau Peninsula,arterial_road
+Avenida Horta e Costa,Horta e Costa end near Flora Garden & Guia Pedestrian Tunnel,Macau Peninsula,arterial_road
+Estrada dos Parses,Near ZAPE entrance of Guia Tunnel,Macau Peninsula,hill_road
+Estrada do Dique Oeste,Coastal renovated embankment road,Macau Peninsula,coastal_road
+Calçada da Barra,Sloped street (calçada) at Barra Hill serving church/hillside access,Macau Peninsula,sloped_street_calcada
+Estrada de Seac Pai Van,Leads to A-Ma Cultural Village paifang archway & Alto de Coloane approach,Coloane Island,hill_approach_road
+Estrada do Alto de Coloane,Uphill access road climbing toward Alto de Coloane (170.6 m summit zone),Coloane Island,steep_hill_road
+Estrada da Barragem de Ká Hó,Road beside Ká Hó Reservoir & Tunnel,Coloane Island,hill_reservoir_road
+Estrada de Nossa Senhora de Ká Hó,Road connecting near Ká Hó Tunnel south/east,Coloane Island,hill_road
+Rua da Central Térmica de Coloane,Access road to Coloane Power Station north of Ká Hó Tunnel,Coloane Island,secondary_road
+Rotunda da Central Térmica de Coloane,Roundabout intersection near Ká Hó Tunnel northwest approach,Coloane Island,roundabout_intersection
+Avenida do Aeroporto,Airport Avenue linking Taipa / Cotai corridor,Taipa / Cotai,arterial_road
+Estrada Flor de Lótus,Lotus Road in Cotai corridor,Cotai,arterial_road

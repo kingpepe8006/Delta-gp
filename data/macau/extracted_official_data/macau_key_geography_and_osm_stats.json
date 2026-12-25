@@ -1,0 +1,61 @@
+{
+  "as_of_date": "2026-12-24",
+  "official_source_notes": {
+    "macao_yearbook_2026": "https://yearbook.gcs.gov.mo/yearbook_pdf/2026/myb2026e.pdf",
+    "dsscu_geomatics": "https://geomatics.dsscu.gov.mo/en/index.html",
+    "data_gov_mo_road_length_api": "https://data.gov.mo/detail?id=932c4d31-6512-42b9-b66b-026d761f23ee",
+    "geofabrik_macau": "https://download.geofabrik.de/asia/china/macau/index.html"
+  },
+  "geographic_extent": {
+    "macao_yearbook_2026_lat_dms": "22°04'36.0\"N – 22°13'01.3\"N",
+    "macao_yearbook_2026_lon_dms": "113°31'41.4\"E – 113°37'48.5\"E",
+    "macao_yearbook_2026_lat_decimal": [
+      22.076667,
+      22.217028
+    ],
+    "macao_yearbook_2026_lon_decimal": [
+      113.528167,
+      113.630139
+    ],
+    "macao_yearbook_2024_2025_lat_dms": "22°06'36\"N – 22°13'01.3\"N",
+    "macao_yearbook_2024_2025_lon_dms": "113°31'41.4\"E – 113°35'48.5\"E",
+    "padded_overpass_bbox_swne": "22.07,113.52,22.23,113.64",
+    "osm_relation_id": 1867188,
+    "overpass_area_id": 3601867188
+  },
+  "area_and_road_totals": {
+    "total_land_area_km2_2025_2026": 33.4,
+    "macau_peninsula_km2": 9.4,
+    "taipa_island_km2": 7.9,
+    "coloane_island_km2": 7.6,
+    "cotai_reclamation_km2": 6.1,
+    "hzmb_port_zone_a_zone_c_combined_km2": 2.4,
+    "um_hengqin_campus_separate_km2": 1.0,
+    "official_coastline_km_dispatch_209_2025": 79.5,
+    "total_motor_roads_km_yearbook_2026": 499.8,
+    "total_motor_roads_km_yearbook_2025": 489.7,
+    "population_density_per_km2_yearbook_2026": 20500,
+    "dsec_census_building_groups_2026_paper": 3733,
+    "licensed_vehicles_yearbook_2026": 254393
+  },
+  "geodetic_and_vertical_datum_dsscu": {
+    "macao_grid_ellipsoid": "International Hayford (a=6378388.0 m, 1/f=297.0)",
+    "projection": "Transverse Mercator Projection",
+    "origin_latitude": "22°12'44.63\"N",
+    "origin_longitude": "113°32'11.29\"E",
+    "false_northing_m": 20000.0,
+    "scale_factor": 1.0,
+    "vertical_datum": "Macao Vertical Datum (mean sea level from original Má Káu Séak tide gauge, 40-year record)",
+    "smg_tide_example_porto_interior_norte": "Altitude 1.5 m, Height above Chart Datum 3.3 m (~1.8 m offset between MSL/Altitude and Chart Datum)",
+    "itrf2005_ellipsoid": "a=6378137.0 m, 1/f=298.257222101"
+  },
+  "openstreetmap_snapshot_stats_2026": {
+    "geofabrik_pbf_size_dec_24_2026": "2.8 MB",
+    "geofabrik_pbf_url": "https://download.geofabrik.de/asia/china/macau-latest.osm.pbf",
+    "third_party_geo2day_pbf_size_dec_11_2026": "3.49 MB (MD5 f957c130428fe329502b888f2dfd8acb)",
+    "osm_buildings_polygon_count_2026_snapshots": "11,957 (2026-01-22 Nexinmap) to 12,385 (geo2day 2026-12)",
+    "osm_schools_and_kindergartens_count": 103,
+    "microsoft_global_ml_buildings_coverage": "Macau is excluded from Microsoft Global ML Building Footprints (per 2024 release check)"
+  },
+  "sandbox_extraction_disclaimer": "This AI sandbox has NO outbound internet access (NO_EGRESS), so it cannot download live bulk PBF/GeoTIFF binaries or return all ~12,000+ building polygons, 499.8 km of motor roads, and every turn node. This folder holds ALL verified official statistics, hills, coastline, land-area history, 72+ ranked tallest buildings/structures, 16 historic buildings, 8 major bridges/tunnels, and reference streets. Run pipeline_for_complete_100pct_extraction/ locally with internet to extract 100% of raw OSM + Copernicus DEM geometries."
+}

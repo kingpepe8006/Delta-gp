@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Macau Guia GP</string>
+    <color name="bg">#0A0E18</color>
+    <style name="Game" parent="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">@color/bg</item>
+    </style>
+</resources>

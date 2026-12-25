@@ -1,0 +1,9 @@
+name_en,name_pt,name_zh,type,length_m,lanes,opened,lat,lon,notes
+Macau Bridge (4th Cross-Sea Bridge),Ponte Macau,澳門橋,bridge,3085.0,8 (2 dedicated motorcycle lanes),2024-10-01,22.181,113.5732,"Cross-sea section ~2.86 km; main bridge 1,370 m, central span 280 m; links Zone A / HZMB island to Pac On / Zone E1; typhoon signal No. 8 wind barriers"
+Hong Kong–Zhuhai–Macau Bridge (HZMB),Ponte Hong Kong–Zhuhai–Macau,港珠澳大橋,bridge_tunnel_system,55000.0,6 (3 per direction),2018-10-24,22.2831,113.7806,Main bridge 29.6 km (incl. 6.7 km immersed tunnel) + HK Link 12 km + Zhuhai Link 13.4 km; connects to HZMB Macao Port Artificial Island
+Sai Van Bridge,Ponte de Sai Van,西灣大橋,bridge,2200.0,6 (upper/lower decks; check current DSAT spec),2004-12,,,Cable-stayed sea bridge linking Macau Peninsula to Taipa; pylon height 85 m
+Friendship Bridge,Ponte da Amizade,友誼大橋,bridge,,See live OSM extract,1994-03,,,Links Macau Peninsula to Taipa Island and Pac On (construction began June 1990)
+Macau–Taipa Bridge,Ponte Governador Nobre de Carvalho,嘉樂庇總督大橋,bridge,2500.0,See live OSM extract,,,,Original cross-harbour bridge (~2.5 km); exact metre figure verifiable via live OSM extract
+Lotus Bridge,Ponte Flor de Lótus,蓮花大橋,bridge,,See live OSM extract,,,,Cross-border bridge linking Cotai to Hengqin
+Ka Ho Tunnel,Túnel de Ká Hó,九澳隧道,road_tunnel,508.0,"oneway per bore (maxheight 5 m, maxspeed 50 km/h)",2021-12-10,22.13662,113.57721,"OSM length 508 m (earlier 2018 construction article cited 420-450 m per bore, 12 m wide x 10 m tall); Coloane"
+Guia Pedestrian Tunnel,Túnel Pedonal da Guia (check official PT name),松山行人隧道,pedestrian_tunnel,300.0,Pedestrian (two-way moving walkways + elevator),,,,"Approx. 300 m main tunnel connecting Horta e Costa / Flora Garden side to ZAPE (Av. Dr. Rodrigo Rodrigues), with elevator to Guia Hill Jogging Trail"

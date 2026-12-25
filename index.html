@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Macau Guia GP</title>
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="speedlines"></div>
+
+<section id="loading" class="screen on">
+  <div class="brand"><small>MACAU</small>GUIA GP</div>
+  <div class="bar"><i id="progress"></i></div>
+  <p id="loadtext">Loading…</p>
+</section>
+
+<section id="menu" class="screen">
+  <header>
+    <div class="brand"><small>MACAU</small>GUIA GP</div>
+    <div class="row"><button class="ghost" data-act="records">Records</button><button class="ghost" data-act="settings">Settings</button></div>
+  </header>
+  <aside>
+    <label>Circuit</label><div id="maps" class="chips"></div>
+    <label>Livery</label><div id="liveries" class="chips"></div>
+    <label>Time of day</label><div class="chips" data-set="time"><button data-v="day">Day</button><button data-v="dusk">Sunset</button><button data-v="night">Night</button></div>
+    <label>Rivals</label><div class="chips" data-set="difficulty"><button data-v="rookie">Rookie</button><button data-v="pro">Pro</button><button data-v="legend">Legend</button></div>
+  </aside>
+  <nav id="modes"></nav>
+</section>
+
+<section id="hud" class="screen">
+  <div id="timing" class="panel">
+    <div class="big" id="time">0:00.000</div>
+    <div class="row"><span id="lap">LAP 1</span><span id="delta"></span></div>
+    <div class="sub">BEST <b id="best">--:--.---</b></div>
+    <div class="sub">LAST <b id="last">--:--.---</b></div>
+  </div>
+  <div id="posbox" class="panel"><span id="pos">12</span><small id="posof">/12</small></div>
+  <canvas id="minimap" width="220" height="220"></canvas>
+  <div id="section"></div>
+  <div id="banner"></div>
+  <div id="lights"><i></i><i></i><i></i><i></i><i></i></div>
+  <div id="warning">WRONG WAY</div>
+  <div id="dash" class="panel">
+    <div id="leds"></div>
+    <div class="row"><span id="gear">1</span><span><span id="speed">0</span><small>KM/H</small></span></div>
+    <div class="ers"><i id="ers"></i></div>
+    <div id="drsflag">SM / DRS</div>
+  </div>
+  <div id="controls">
+    <div class="top">
+      <button data-ctl="pause" aria-label="Pause">❚❚</button>
+      <button data-ctl="camera">CAM</button>
+      <button data-ctl="look">REAR</button>
+      <button data-ctl="reset">RESET</button>
+    </div>
+    <div class="steer buttons">
+      <button data-ctl="left" aria-label="Steer left">◀</button>
+      <button data-ctl="right" aria-label="Steer right">▶</button>
+    </div>
+    <div class="steer slide" data-ctl="slider"><i id="knob"></i></div>
+    <div class="pedals">
+      <div class="col"><button data-ctl="drs" id="btn-drs">DRS</button><button data-ctl="boost">BOOST</button></div>
+      <div class="col shift"><button data-ctl="up">+</button><button data-ctl="down">−</button></div>
+      <div class="col"><button data-ctl="brake" class="pedal brake">BRAKE</button></div>
+      <div class="col gascol"><button data-ctl="gas" class="pedal gas">GAS</button></div>
+    </div>
+  </div>
+</section>
+
+<section id="pause" class="screen modal">
+  <div class="card">
+    <h2>Paused</h2>
+    <button data-act="resume" class="primary">Resume</button>
+    <button data-act="restart">Restart</button>
+    <button data-act="settings">Settings</button>
+    <button data-act="quit">Main menu</button>
+  </div>
+</section>
+
+<section id="results" class="screen modal">
+  <div class="card wide">
+    <h2 id="restitle">Results</h2>
+    <ol id="standings"></ol>
+    <div class="row"><button data-act="restart" class="primary">Race again</button><button data-act="quit">Main menu</button></div>
+  </div>
+</section>
+
+<section id="records" class="screen modal">
+  <div class="card">
+    <h2>Records</h2>
+    <p id="rectext"></p>
+    <p class="sub">Map data © OpenStreetMap contributors (ODbL)</p>
+    <button data-act="clearrec">Delete records and ghosts</button>
+    <button data-act="close" class="primary">Close</button>
+  </div>
+</section>
+
+<section id="settings" class="screen modal">
+  <div class="card wide">
+    <h2>Settings</h2>
+    <div id="opts"></div>
+    <div class="row"><button data-act="defaults">Reset defaults</button><button data-act="close" class="primary">Done</button></div>
+  </div>
+</section>
+
+<div id="rotate">Rotate your phone to landscape</div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
