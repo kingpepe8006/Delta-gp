@@ -4,7 +4,7 @@ export function createEngine(ctx, out) {
   output.gain.value = 0;
   output.connect(out);
   const filter = ctx.createBiquadFilter();
-  filter.type = 'lowpass'; filter.frequency.value = 900; filter.Q.value = 2.5;
+  filter.type = 'lowpass'; filter.frequency.value = 900; filter.Q.value = 1.2; // a high resonance peaked the harmonics and clipped the output
   filter.connect(output);
   const voices = [['sawtooth', 1, 0.34], ['square', 0.5, 0.2], ['sawtooth', 1.503, 0.14]].map(([type, mul, vol]) => {
     const o = ctx.createOscillator(), g = ctx.createGain();

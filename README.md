@@ -1,4 +1,4 @@
-# Macau Guia GP
+# Delta GP
 
 Offline street-circuit racing game for Android: Three.js inside a minimal WebView shell.
 
@@ -28,14 +28,6 @@ Keyboard: arrows/WASD, Shift boost, Space DRS, C camera, B look back, R reset, P
     src/cars effects ui  cars and liveries; skid marks, speed lines; screens and controls
     src/vendor_studio    models extracted from the provided 3D studios
     android, test        WebView shell and build script; headless gameplay test
-
-## Differences from the original build checklist
-- Plain WebView wrapper (`android/`) instead of Capacitor.
-- Individual textures in `low`/`high` tiers instead of 5 packed atlases, so road and walls can tile.
-- Chunks are culled by distance and camera frustum, not a fixed [-1, +5] sector window.
-- No weather/rain, `particles.js` (smoke and sparks come with the car model) or `dispose.js` (a map change reloads the page).
-- `docs/` art and 3D model prompt files were not among the supplied files.
-- No Copernicus DEM or contours in `data/macau/dem`; elevation is hand-modelled.
 
 ## Notes on accuracy
 The layout follows real OSM roads and is scaled to 6.120 km. Elevation is modelled by hand (no DEM was

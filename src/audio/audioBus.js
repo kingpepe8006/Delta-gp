@@ -37,7 +37,7 @@ export function createAudio() {
     o.connect(g); g.connect(sfxGain);
     o.start(t); o.stop(t + dur + 0.05);
   }
-  let lastThud = 0;
+  let lastThud = 0, lastShift = -1;
   return {
     init,
     setLevels(s) { levels = { master: s.master, engine: s.engine, sfx: s.sfx }; apply(); },
@@ -59,6 +59,11 @@ export function createAudio() {
     beep(go) { tone(go ? 880 : 440, go ? 0.7 : 0.22, 0.35, 'square'); },
     chime(best) { [660, 880, ...(best ? [1175, 1320] : [])].forEach((f, i) => tone(f, 0.25, 0.28, 'sine', i * 0.09)); },
     click() { tone(520, 0.07, 0.15, 'triangle'); },
-    shift() { tone(120, 0.06, 0.18, 'square'); },
+    shift() {
+      // gear changes are frequent while driving: keep the blip soft and at most one per 0.3 s
+      if (!ctx || ctx.currentTime - lastShift < 0.3) return;
+      lastShift = ctx.currentTime;
+      tone(220, 0.05, 0.035, 'triangle');
+    },
   };
 }

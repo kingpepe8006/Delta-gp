@@ -139,7 +139,18 @@ xs=[p[0] for p in TP];zs=[p[1] for p in TP]
 # ---- buildings
 near_b=[];far_b=[];occupied=[]
 LM={k:T(M(v)) for k,v in cfg['landmarks'].items()}
-for f,nm,ring in poly_table('gis_osm_buildings_a_free'):
+from shapely.geometry import Polygon
+claimed = {}
+def claim(poly):
+    # first (largest) footprint wins; any footprint that overlaps it is dropped, so walls never intersect
+    x0, z0, x1, z1 = poly.bounds
+    cells = [(i, j) for i in range(int(x0 // 25), int(x1 // 25) + 1) for j in range(int(z0 // 25), int(z1 // 25) + 1)]
+    for c in cells:
+        for q in claimed.get(c, ()):
+            if poly.intersection(q).area > 0.5: return True
+    for c in cells: claimed.setdefault(c, []).append(poly)
+    return False
+for f,nm,ring in sorted(poly_table('gis_osm_buildings_a_free'), key=lambda r: -area(simplify(r[2], 1.6))):
     ring=simplify(ring,1.6)
     if len(ring)<3:continue
     a=area(ring)
@@ -159,6 +170,9 @@ for f,nm,ring in poly_table('gis_osm_buildings_a_free'):
                 if j>=0 and dd<W[j]/2+5.5:bad=True;break
             if bad:break
         if bad or any(inside(TP[j][0],TP[j][1],ring) for j in range(0,N,2)):continue
+    poly = Polygon(ring)
+    if not poly.is_valid: poly = poly.buffer(0)
+    if claim(poly): continue
     r=random.random()
     if a<90:h=7+r*9
     elif a<400:h=12+r*22
@@ -168,7 +182,7 @@ for f,nm,ring in poly_table('gis_osm_buildings_a_free'):
     for k,hh,rad in (('sands',48,110),('wynn',90,90),('mgm',120,90)):
         if math.hypot(mx-LM[k][0],mz-LM[k][1])<rad and a>1200:h=hh
     if d<22:h=min(h,30)
-    flat=[round(v,1) for p in ring for v in p]
+    flat=[round(v,2) for p in ring for v in p]
     if d<330:near_b.append([round(h,1),flat])
     else:
         if a<140 and random.random()<.55:continue

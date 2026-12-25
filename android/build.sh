@@ -12,11 +12,11 @@ OUT=android/out
 rm -rf "$OUT" && mkdir -p "$OUT/classes" "$OUT/assets/www"
 npx vite build
 cp -r dist/. "$OUT/assets/www/"
-javac -nowarn -source 8 -target 8 -bootclasspath "$ANDROID_JAR" -d "$OUT/classes" android/java/com/macauguia/gp/*.java
+javac -nowarn -source 8 -target 8 -bootclasspath "$ANDROID_JAR" -d "$OUT/classes" android/java/com/deltagp/gp/*.java
 "$DX" --dex --min-sdk-version=24 --output="$OUT/classes.dex" "$OUT/classes"
 aapt package -f -M android/AndroidManifest.xml -S android/res -A "$OUT/assets" -I "$ANDROID_JAR" -F "$OUT/unsigned.apk"
 (cd "$OUT" && aapt add unsigned.apk classes.dex >/dev/null)
 zipalign -f -p 4 "$OUT/unsigned.apk" "$OUT/aligned.apk"
-apksigner sign --ks "$KEYSTORE" --ks-key-alias macaugp --ks-pass "pass:$KS_PASS" --key-pass "pass:$KS_PASS" --out "$OUT/MacauGuiaGP.apk" "$OUT/aligned.apk"
-apksigner verify --print-certs "$OUT/MacauGuiaGP.apk" | head -3
-ls -lh "$OUT/MacauGuiaGP.apk"
+apksigner sign --ks "$KEYSTORE" --ks-key-alias macaugp --ks-pass "pass:$KS_PASS" --key-pass "pass:$KS_PASS" --out "$OUT/DeltaGP.apk" "$OUT/aligned.apk"
+apksigner verify --print-certs "$OUT/DeltaGP.apk" | head -3
+ls -lh "$OUT/DeltaGP.apk"

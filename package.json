@@ -1,7 +1,7 @@
 {
-  "name": "macau-gp",
+  "name": "delta-gp",
   "version": "1.0.0",
-  "description": "",
+  "description": "Delta GP: street-circuit racing game (Three.js + Android WebView)",
   "main": "index.js",
   "directories": {
     "doc": "docs"
