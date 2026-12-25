@@ -38,8 +38,9 @@ Map data (c) OpenStreetMap contributors, ODbL.
 
 | Version | File | Status |
 |---|---|---|
-| 1.1.1 | [releases/DeltaGP-1.1.1.apk](releases/DeltaGP-1.1.1.apk) | **Current.** Switches redone: OFF thumb left and muted, ON thumb right with a glowing accent. Left setup panel scrolls so RIVALS is reachable. Settings rows no longer overflow on phone-width screens. |
-| 1.1.0 | [releases/DeltaGP-1.1.0.apk](releases/DeltaGP-1.1.0.apk) | Previous. New start menu and settings screen in the new style: circuit chip, livery swatches, time-of-day and rivals segments, icon mode cards, dropdowns, switches and sliders. Logo reads DELTA GP. |
+| 1.1.2 | [releases/DeltaGP-1.1.2.apk](releases/DeltaGP-1.1.2.apk) | **Current.** Menu and settings CSS rebuilt on a cleaner layout: settings columns fit any phone width with no clipping, the switch is redrawn with a sliding thumb (OFF left and muted, ON right and glowing), and the left setup panel scrolls to RIVALS. |
+| 1.1.1 | [releases/DeltaGP-1.1.1.apk](releases/DeltaGP-1.1.1.apk) | Previous. Switches redone: OFF thumb left and muted, ON thumb right with a glowing accent. Left setup panel scrolls so RIVALS is reachable. Settings rows no longer overflow on phone-width screens. |
+| 1.1.0 | [releases/DeltaGP-1.1.0.apk](releases/DeltaGP-1.1.0.apk) | Older. New start menu and settings screen in the new style: circuit chip, livery swatches, time-of-day and rivals segments, icon mode cards, dropdowns, switches and sliders. Logo reads DELTA GP. |
 | 1.0.2 (Delta GP) | [releases/DeltaGP-1.0.2.apk](releases/DeltaGP-1.0.2.apk) | Older. Renamed to Delta GP (package `com.deltagp.gp`, installs beside the old app). New red F1 app icon. Building overlaps fixed. Gear-shift crackle softened. |
 | 1.0.1 | Not kept | Superseded. Sector split and texture tiers, wall hits cost speed, AI, ghost, fence, camera and menu fixes, Android back opens pause. |
 | 1.0.0 (Macau Guia GP) | [releases/MacauGuiaGP-1.0.0-original.apk](releases/MacauGuiaGP-1.0.0-original.apk) | Original, kept unchanged. Package `com.macauguia.gp`. |

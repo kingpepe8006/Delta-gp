@@ -51,7 +51,7 @@ function rowFor(row, settings, onChange) {
     const paint = () => {
       b.classList.toggle('on', !!v);
       b.setAttribute('aria-checked', String(!!v));
-      b.innerHTML = `<span>${v ? 'ON' : 'OFF'}</span><i></i>`;
+      b.innerHTML = `<span class="sw-state">${v ? 'ON' : 'OFF'}</span><span class="track"><i class="thumb"></i></span>`;
     };
     b.onclick = () => { v = !v; onChange(row.key, v); paint(); };
     paint();
