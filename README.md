@@ -38,7 +38,9 @@ Map data (c) OpenStreetMap contributors, ODbL.
 
 | Version | File | Status |
 |---|---|---|
-| 1.0.2 (Delta GP) | [releases/DeltaGP-1.0.2.apk](releases/DeltaGP-1.0.2.apk) | Current. Package `com.deltagp.gp` |
-| 1.0.0 (Macau Guia GP) | [releases/MacauGuiaGP-1.0.0-original.apk](releases/MacauGuiaGP-1.0.0-original.apk) | Original, kept unchanged. Package `com.macauguia.gp` |
+| 1.1.0 | [releases/DeltaGP-1.1.0.apk](releases/DeltaGP-1.1.0.apk) | **Current.** New start menu and settings screen in the new style: circuit chip, livery swatches, time-of-day and rivals segments, icon mode cards, dropdowns, switches and sliders. Logo reads DELTA GP. |
+| 1.0.2 (Delta GP) | [releases/DeltaGP-1.0.2.apk](releases/DeltaGP-1.0.2.apk) | Previous. Renamed to Delta GP (package `com.deltagp.gp`, installs beside the old app). New red F1 app icon. Building overlaps fixed. Gear-shift crackle softened. |
+| 1.0.1 | Not kept | Superseded. Sector split and texture tiers, wall hits cost speed, AI, ghost, fence, camera and menu fixes, Android back opens pause. |
+| 1.0.0 (Macau Guia GP) | [releases/MacauGuiaGP-1.0.0-original.apk](releases/MacauGuiaGP-1.0.0-original.apk) | Original, kept unchanged. Package `com.macauguia.gp`. |
 
-Both are signed with the private release key, which is not in this repo.
+All APKs are signed with the private release key, which is not in this repo.

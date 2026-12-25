@@ -17,15 +17,30 @@
 </section>
 
 <section id="menu" class="screen">
-  <header>
+  <header class="top">
     <div class="brand"><small>DELTA</small>GP</div>
-    <div class="row"><button class="ghost" data-act="records">Records</button><button class="ghost" data-act="settings">Settings</button></div>
+    <div class="tbtns">
+      <button class="tbtn" data-act="records"><i data-icon="stopwatch"></i>Records</button>
+      <button class="tbtn" data-act="settings"><i data-icon="gear"></i>Settings</button>
+    </div>
   </header>
-  <aside>
-    <label>Circuit</label><div id="maps" class="chips"></div>
-    <label>Livery</label><div id="liveries" class="chips"></div>
-    <label>Time of day</label><div class="chips" data-set="time"><button data-v="day">Day</button><button data-v="dusk">Sunset</button><button data-v="night">Night</button></div>
-    <label>Rivals</label><div class="chips" data-set="difficulty"><button data-v="rookie">Rookie</button><button data-v="pro">Pro</button><button data-v="legend">Legend</button></div>
+  <aside class="panel">
+    <div class="sec"><label>Circuit</label><div id="maps" class="circuits"></div></div>
+    <div class="sec"><label>Livery</label><div id="liveries" class="liveries"></div></div>
+    <div class="sec"><label>Time of day</label>
+      <div class="seg" data-set="time">
+        <button data-v="day"><i data-icon="sun"></i>Day</button>
+        <button data-v="dusk"><i data-icon="sunset"></i>Sunset</button>
+        <button data-v="night"><i data-icon="moon"></i>Night</button>
+      </div>
+    </div>
+    <div class="sec"><label>Rivals</label>
+      <div class="seg" data-set="difficulty">
+        <button data-v="rookie"><i data-icon="rookie"></i>Rookie</button>
+        <button data-v="pro"><i data-icon="pro"></i>Pro</button>
+        <button data-v="legend"><i data-icon="legend"></i>Legend</button>
+      </div>
+    </div>
   </aside>
   <nav id="modes"></nav>
 </section>
@@ -72,37 +87,44 @@
 
 <section id="pause" class="screen modal">
   <div class="card">
-    <h2>Paused</h2>
-    <button data-act="resume" class="primary">Resume</button>
-    <button data-act="restart">Restart</button>
-    <button data-act="settings">Settings</button>
-    <button data-act="quit">Main menu</button>
+    <header class="card-head"><div><h2>Paused</h2></div></header>
+    <div class="stack">
+      <button data-act="resume" class="primary">Resume</button>
+      <button data-act="restart"><i data-icon="reset"></i>Restart</button>
+      <button data-act="settings"><i data-icon="gear"></i>Settings</button>
+      <button data-act="quit"><i data-icon="flag"></i>Main menu</button>
+    </div>
   </div>
 </section>
 
 <section id="results" class="screen modal">
   <div class="card wide">
-    <h2 id="restitle">Results</h2>
-    <ol id="standings"></ol>
-    <div class="row"><button data-act="restart" class="primary">Race again</button><button data-act="quit">Main menu</button></div>
+    <header class="card-head"><div><h2 id="restitle">Results</h2></div></header>
+    <ol id="standings" class="card-body"></ol>
+    <footer class="card-foot"><button data-act="quit">Main menu</button><button data-act="restart" class="primary">Race again</button></footer>
   </div>
 </section>
 
 <section id="records" class="screen modal">
   <div class="card">
-    <h2>Records</h2>
+    <header class="card-head"><div><h2>Records</h2></div></header>
     <p id="rectext"></p>
-    <p class="sub">Map data © OpenStreetMap contributors (ODbL)</p>
-    <button data-act="clearrec">Delete records and ghosts</button>
-    <button data-act="close" class="primary">Close</button>
+    <p class="fine">Map data © OpenStreetMap contributors (ODbL)</p>
+    <footer class="card-foot"><button data-act="clearrec" class="ghost-btn"><i data-icon="reset"></i>Delete records</button><button data-act="close" class="primary">Close</button></footer>
   </div>
 </section>
 
 <section id="settings" class="screen modal">
   <div class="card wide">
-    <h2>Settings</h2>
-    <div id="opts"></div>
-    <div class="row"><button data-act="defaults">Reset defaults</button><button data-act="close" class="primary">Done</button></div>
+    <header class="card-head">
+      <i data-icon="gear" class="big-ic"></i>
+      <div><h2>Settings</h2><p>Game &amp; graphics configuration</p></div>
+    </header>
+    <div id="opts" class="card-body opts"></div>
+    <footer class="card-foot">
+      <button data-act="defaults" class="ghost-btn"><i data-icon="reset"></i>Reset defaults</button>
+      <button data-act="close" class="primary">Done</button>
+    </footer>
   </div>
 </section>
 
