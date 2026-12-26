@@ -1,9 +1,10 @@
 import { clamp } from '../tracks/track.js';
+import { tiltSteer } from './tilt.js';
 
 /** Touch, tilt, keyboard and gamepad merged into one control state. */
 export function createInput(settings, hooks) {
   const keys = new Set(), touches = new Map();
-  let slider = 0, tilt = 0, tiltZero = null, tiltRaw = 0, padPrev = [];
+  let slider = 0, tilt = 0, padPrev = [];
   const pulse = { shiftUp: false, shiftDown: false };
   const state = { steer: 0, throttle: 0, brake: 0, boost: false, drs: false, shiftUp: false, shiftDown: false, lookBack: false };
   const buzz = (ms) => settings.haptics && navigator.vibrate?.(ms);
@@ -60,16 +61,12 @@ export function createInput(settings, hooks) {
 
   window.addEventListener('deviceorientation', (e) => {
     if (e.beta === null || e.gamma === null) return;
-    const angle = screen.orientation?.angle ?? window.orientation ?? 90;
-    tiltRaw = angle === 90 ? e.beta : angle === 270 || angle === -90 ? -e.beta : e.gamma;
-    if (tiltZero === null) tiltZero = tiltRaw;
-    tilt = clamp((tiltRaw - tiltZero) / 24, -1, 1);
+    tilt = tiltSteer(e.beta, e.gamma, screen.orientation?.angle ?? window.orientation ?? 90);
   });
 
   const any = (...codes) => codes.some((c) => keys.has(c));
   return {
     state,
-    calibrate() { tiltZero = null; tilt = 0; },
     clear() { keys.clear(); touches.clear(); slider = 0; paint(); },
     buzz,
     read() {

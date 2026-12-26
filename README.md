@@ -41,7 +41,8 @@ Spa-Francorchamps uses the TUMFTM racetrack-database centreline (LGPL-3.0); its 
 
 | Version | File | Status |
 |---|---|---|
-| 1.5.0 | [releases/DeltaGP-1.5.0.apk](releases/DeltaGP-1.5.0.apk) | **Current.** All driving aids removed. Practice shows the fastest line. Installs over 1.4.1. |
+| 1.5.1 | [releases/DeltaGP-1.5.1.apk](releases/DeltaGP-1.5.1.apk) | **Current.** Tilt steering rewritten: hold the phone level to go straight, no calibration. Installs over 1.5.0. |
+| 1.5.0 | [releases/DeltaGP-1.5.0.apk](releases/DeltaGP-1.5.0.apk) | All driving aids removed. Practice shows the fastest line. Installs over 1.4.1. |
 | 1.4.1 | [releases/DeltaGP-1.4.1.apk](releases/DeltaGP-1.4.1.apk) | Start menu setup panel is one scrolling column and more see-through. Installs over 1.4.0. |
 | 1.4.0 | [releases/DeltaGP-1.4.0.apk](releases/DeltaGP-1.4.0.apk) | Driving aids choice (Easy, Standard, Pro), much stronger Easy help, BRAKE warning with braking assist off. Installs over 1.3.0. |
 | 1.3.0 | [releases/DeltaGP-1.3.0.apk](releases/DeltaGP-1.3.0.apk) | 2026-style handling, soft/medium/hard tyres, rivals with their own driving styles. Installs over 1.2.0. |

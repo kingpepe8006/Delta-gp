@@ -93,7 +93,7 @@ async function boot() {
     store.phase = 'drive'; accumulator = 0; finishDelay = 0;
     if (mode === 'practice') racingLine ??= createRacingLine(scene, track, idealLine(track));
     if (racingLine) racingLine.visible = mode === 'practice';
-    hideCars(); skids.clear(); rig.snap(); input.clear(); input.calibrate(); hud.reset();
+    hideCars(); skids.clear(); rig.snap(); input.clear(); hud.reset();
     store.session.ai.forEach((_, i) => { rivals[i].root.visible = true; });
     ui.showScreen('hud');
     const hasGhost = !!store.session.ghost.best;
@@ -129,7 +129,6 @@ async function boot() {
   function change(key, value) {
     settings[key] = value; persist(); applyControls(); audio.setLevels(settings);
     if (key === 'resScale') view.resetScale();
-    if (key === 'steering' && value === 'tilt') input.calibrate();
   }
   ui.buildMenu(settings, mapId, actions);
 

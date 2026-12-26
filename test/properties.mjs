@@ -298,5 +298,28 @@ prop('1.5.0', 'after the finish the car slows without driving into the barriers'
   assert(hard === 0 && s.player.v < 60, `${hard} hard hits, ${s.player.v.toFixed(0)} m/s`);
 }, 20);
 
+// ---- tilt steering (1.5.1)
+const { tiltSteer } = await load('src/ui/tilt.js');
+/** deviceorientation angles for a phone turned `roll` degrees right and leaned back `lean` degrees. */
+function held(roll, lean, angle) {
+  const r = (roll * Math.PI) / 180, l = (lean * Math.PI) / 180, a = (angle * Math.PI) / 180;
+  const right = -Math.sin(r) * Math.cos(l), top = Math.cos(r) * Math.cos(l), z = Math.sin(l);
+  const x = right * Math.cos(a) + top * Math.sin(a), y = -right * Math.sin(a) + top * Math.cos(a);
+  return [(Math.asin(clamp(y, -1, 1)) * 180) / Math.PI, (Math.atan2(-x, z) * 180) / Math.PI, angle];
+}
+prop('1.5.1', 'a level phone drives straight however far it is leaned back', () => {
+  assert.strictEqual(Math.abs(tiltSteer(...held(rnd(-1.5, 1.5), rnd(0, 89), pick([0, 90, 180, 270])))), 0);
+});
+prop('1.5.1', 'turning the phone like a wheel steers that way, equally on both sides', () => {
+  const roll = rnd(5, 60), lean = rnd(0, 60), angle = pick([90, 270]);
+  const r = tiltSteer(...held(roll, lean, angle)), l = tiltSteer(...held(-roll, lean, angle));
+  assert(r > 0 && Math.abs(r + l) < 1e-9, `right ${r}, left ${l}`);
+  assert(tiltSteer(...held(roll + 1, lean, angle)) >= r, 'more turn gave less steering');
+});
+prop('1.5.1', 'tilt steering never jumps', () => {
+  const roll = rnd(-40, 40), lean = rnd(0, 89), angle = pick([90, 270]);
+  assert(Math.abs(tiltSteer(...held(roll, lean, angle)) - tiltSteer(...held(roll + 0.5, lean + 0.5, angle))) < 0.06);
+});
+
 console.log(`\n${total - failed}/${total} properties hold`);
 process.exit(failed ? 1 : 0);
