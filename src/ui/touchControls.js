@@ -94,7 +94,6 @@ export function createInput(settings, hooks) {
         if (down(8) && !padPrev[8]) hooks.camera();
         padPrev = pad.buttons.map((b) => b.pressed);
       }
-      if (settings.autoThrottle && !brake) throttle = 1;
       state.steer = clamp(steer * settings.sensitivity, -1, 1);
       state.throttle = throttle; state.brake = brake; state.boost = boost; state.drs = drs; state.lookBack = look;
       state.shiftUp = pulse.shiftUp; state.shiftDown = pulse.shiftDown;

@@ -9,7 +9,7 @@ Offline street-circuit racing game for Android: Three.js inside a minimal WebVie
 - **Ghost Run**: race your best (blue) and last (orange) recorded laps.
 
 ## Controls
-Touch buttons, slider or tilt; optional auto throttle, steering and braking assists, manual gears.
+Touch buttons, slider or tilt; no driving aids, optional manual gears. Practice shows the fastest line, red where you should brake.
 Keyboard: arrows/WASD, Shift boost, Space DRS, C camera, B look back, R reset, P pause. Gamepads work too.
 
 ## Develop
@@ -41,7 +41,8 @@ Spa-Francorchamps uses the TUMFTM racetrack-database centreline (LGPL-3.0); its 
 
 | Version | File | Status |
 |---|---|---|
-| 1.4.1 | [releases/DeltaGP-1.4.1.apk](releases/DeltaGP-1.4.1.apk) | **Current.** Start menu setup panel is one scrolling column and more see-through. Installs over 1.4.0. |
+| 1.5.0 | [releases/DeltaGP-1.5.0.apk](releases/DeltaGP-1.5.0.apk) | **Current.** All driving aids removed. Practice shows the fastest line. Installs over 1.4.1. |
+| 1.4.1 | [releases/DeltaGP-1.4.1.apk](releases/DeltaGP-1.4.1.apk) | Start menu setup panel is one scrolling column and more see-through. Installs over 1.4.0. |
 | 1.4.0 | [releases/DeltaGP-1.4.0.apk](releases/DeltaGP-1.4.0.apk) | Driving aids choice (Easy, Standard, Pro), much stronger Easy help, BRAKE warning with braking assist off. Installs over 1.3.0. |
 | 1.3.0 | [releases/DeltaGP-1.3.0.apk](releases/DeltaGP-1.3.0.apk) | 2026-style handling, soft/medium/hard tyres, rivals with their own driving styles. Installs over 1.2.0. |
 | 1.2.0 | [releases/DeltaGP-1.2.0.apk](releases/DeltaGP-1.2.0.apk) | Older. Adds Spa-Francorchamps. Signed with a new key: uninstall 1.1.4 or older before installing (saved records are lost). |

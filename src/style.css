@@ -163,7 +163,7 @@ i[data-icon]{font-style:normal;display:inline-flex}
 .pedals .col button{width:68px;height:56px;padding:0;font-size:12px}
 .pedals .shift button{width:54px;font-size:24px}
 .pedals button.pedal{width:min(19vh,86px);height:min(33vh,140px);border-radius:18px;font-size:13px}
-body.auto .gascol,body:not(.manual) .shift{display:none!important}
+body:not(.manual) .shift{display:none!important}
 body.slider .steer.slide{display:block}body.slider .steer.buttons,body.tilt .steer.buttons{display:none}
 #speedlines{position:fixed;inset:0;pointer-events:none;opacity:0;background:repeating-conic-gradient(from 0deg at 50% 46%,transparent 0 3.2deg,rgba(255,255,255,.22) 3.3deg 3.6deg,transparent 3.7deg 7.1deg);-webkit-mask:radial-gradient(ellipse at 50% 46%,transparent 45%,#000 85%);mask:radial-gradient(ellipse at 50% 46%,transparent 45%,#000 85%)}
 #rotate{display:none;position:fixed;inset:0;z-index:50;background:var(--bg);align-items:center;justify-content:center;font-weight:700;padding:30px;text-align:center}
@@ -172,4 +172,3 @@ body.slider .steer.slide{display:block}body.slider .steer.buttons,body.tilt .ste
 #tyre{display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px;font-weight:800}
 #tyre b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;border:3px solid;font-size:9px;line-height:1}
 #tyre b.soft{border-color:#ff3b45}#tyre b.medium{border-color:#ffd23a}#tyre b.hard{border-color:#f2f4f8}
-#brakecue{display:none;position:absolute;left:50%;top:40%;transform:translateX(-50%);padding:6px 20px;border-radius:8px;background:#d8262c;color:#fff;font-weight:900;font-size:18px;letter-spacing:.12em;pointer-events:none}

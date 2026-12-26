@@ -1,6 +1,7 @@
 import { Vehicle } from './vehicle.js';
 import { AIDriver } from './ai.js';
 import { Tyre } from './tyres.js';
+import { clamp, wrapAngle } from '../tracks/track.js';
 
 // ---- personal bests and ghosts (localStorage)
 const read = (key) => { try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; } };
@@ -75,8 +76,8 @@ export class Session {
       return;
     }
     this.clock += dt;
-    if (this.finished) input = { steer: 0, throttle: 0, brake: p.v > 25 ? 0.4 : 0, boost: false, drs: false };
-    p.step(dt, input, this.finished ? { ...opts, steerAssist: 2, brakeAssist: 2 } : opts);
+    if (this.finished) input = this.#cooldown();
+    p.step(dt, input, opts);
 
     let ds = p.s - this.lastS;
     if (ds > t.length / 2) ds -= t.length;
@@ -98,6 +99,15 @@ export class Session {
     const f = t.at(p.s);
     const dot = Math.sin(p.heading) * f.tx + Math.cos(p.heading) * f.tz;
     this.wrongTime = dot < -0.25 && p.v > 4 ? this.wrongTime + dt : 0;
+  }
+
+  /** After the flag nobody is at the wheel: follow the racing line round and slow down. */
+  #cooldown() {
+    const t = this.track, p = this.player;
+    const a = t.at(p.s + 8 + Math.abs(p.v) * 0.4), x = a.x - a.tz * t.line[a.i] * 0.6, z = a.z + a.tx * t.line[a.i] * 0.6;
+    const err = wrapAngle(Math.atan2(x - p.x, z - p.z) - p.heading);
+    const over = p.v - Math.min(30, t.speed[t.index(p.s + p.v * 0.7)] * 0.8);
+    return { steer: clamp(-err * 4, -1, 1), throttle: over < -3 ? 0.4 : 0, brake: clamp(over / 8, 0, 1), boost: false, drs: false };
   }
 
   #timing(before, dt) {

@@ -50,7 +50,6 @@ export function createHud(track) {
       $('posbox').style.display = s.mode === 'race' ? 'block' : 'none';
       if (s.mode === 'race') set('pos', String(s.position()));
       $('warning').style.display = s.wrongTime > 1 ? 'block' : 'none';
-      $('brakecue').style.display = p.brakeCue && s.racing && !s.finished ? 'block' : 'none';
       updateSpeedLines(p.v, p.boosting);
       map.style.display = settings.minimap ? 'block' : 'none';
       if (!settings.minimap) return;

@@ -9,7 +9,7 @@ const { Track, latAccel, clamp, wrapAngle } = await load('src/tracks/track.js');
 const { Vehicle, DRAG, traction } = await load('src/physics/vehicle.js');
 const { AIDriver } = await load('src/physics/ai.js');
 const { Session, loadGhost } = await load('src/physics/timing.js');
-const { DEFAULTS, AIDS, aidsOf, loadSettings } = await load('src/config/defaults.js');
+const { DEFAULTS, loadSettings } = await load('src/config/defaults.js');
 
 const store = new Map();
 globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: (k) => store.delete(k) };
@@ -26,7 +26,9 @@ let seed = SEED;
 const rnd = (a = 0, b = 1) => a + (b - a) * ((seed = (seed * 16807) % 2147483647) / 2147483647);
 const pick = (list) => list[Math.floor(rnd(0, list.length - 1e-9))];
 const level = () => pick(['rookie', 'pro', 'legend']);
-const free = { steerAssist: 0, brakeAssist: 0, manual: false };
+const free = { manual: false };
+const { idealLine, profile } = await load('src/tracks/idealLine.js');
+for (const t of TRACKS) t.ideal = idealLine(t);
 const pedals = (o) => ({ steer: 0, throttle: 0, brake: 0, boost: false, drs: false, ...o });
 const roomAt = (t, s) => Math.max(0, t.w[t.index(s)] / 2 - 1.2);
 
@@ -184,11 +186,11 @@ prop('1.1.3', 'the car can turn a hairpin but never tighter than 4.8 m radius', 
   const yaw = Math.abs(wrapAngle(c.heading - h)) / DT;
   if (Math.abs(c.d) < 1) assert(yaw <= Math.abs(c.v) / 4.8 + 0.01 && (Math.abs(c.v) > 8 || yaw > Math.abs(c.v) / 6), `yaw ${yaw.toFixed(2)} at ${c.v.toFixed(1)}`);
 });
-prop('1.1.3', 'steering assist never adds grip beyond the tyres', (t) => {
+prop('1.1.3', 'steering never adds grip beyond the tyres', (t) => {
   const c = car(t, rnd(15, 89)), steer = pick([-1, 1]);
   c.heading = wrapAngle(c.heading + rnd(-1.4, 1.4)); c.steer = steer;
   const h = c.heading, v = c.v;
-  c.step(DT, pedals({ steer }), { ...free, steerAssist: pick([1, 2]) });
+  c.step(DT, pedals({ steer }), free);
   if (Math.abs(c.d) < 1) assert(Math.abs(wrapAngle(c.heading - h)) / DT <= (latAccel(v) * 1.05) / Math.max(v, 6) + 0.01);
 });
 prop('1.1.3', 'traction is only cut while actually rubbing the wall', (t) => {
@@ -224,7 +226,7 @@ prop('1.1.3', 'the car only slides near the grip limit', (t) => {
   assert(Math.abs(c.slip) < 1e-6 || c.load > 0.8, `slip ${c.slip} at load ${c.load}`);
 });
 prop('1.0.1', 'nothing the player does can leave the circuit', (t) => {
-  const c = car(t, rnd(0, 89)), opts = { steerAssist: pick([0, 1, 2]), brakeAssist: pick([0, 1, 2]), manual: false };
+  const c = car(t, rnd(0, 89)), opts = free;
   let input = pedals({});
   for (let k = 0; k < 1200; k++) {
     if (k % 60 === 0) input = pedals({ steer: rnd(-1, 1), throttle: pick([0, 1]), brake: pick([0, 0, 0, 1]), boost: rnd() < 0.5, drs: rnd() < 0.5 });
@@ -246,7 +248,7 @@ prop('1.0.1', 'corrupt saved settings fall back to valid values', () => {
   store.set('mgp.settings', rnd() < 0.1 ? '{broken' : JSON.stringify(Object.fromEntries(Object.keys(DEFAULTS).map((k) => [k, junk()]))));
   const s = loadSettings();
   for (const k of Object.keys(DEFAULTS)) assert.strictEqual(typeof s[k], typeof DEFAULTS[k], k);
-  assert(s.steerAssist >= 0 && s.steerAssist <= 2 && ['soft', 'medium', 'hard'].includes(s.compound));
+  assert(['soft', 'medium', 'hard'].includes(s.compound));
   store.clear();
 });
 prop('1.0.1', 'a corrupt ghost is discarded', () => {
@@ -256,39 +258,45 @@ prop('1.0.1', 'a corrupt ghost is discarded', () => {
   store.clear();
 });
 
-// ---- driving aids (1.4.0)
-prop('1.4.0', 'each menu choice is recognised and a new player starts on Easy', () => {
-  for (const [name, aids] of Object.entries(AIDS)) assert.strictEqual(aidsOf({ ...DEFAULTS, ...aids }), name);
-  assert.strictEqual(aidsOf(DEFAULTS), 'easy');
+// ---- no driving aids, practice line (1.5.0)
+prop('1.5.0', 'the car only does what the player does', (t) => {
+  const s = rnd(0, t.length), c = car(t, rnd(10, 85), s), h = c.heading, v = c.v;
+  c.step(DT, pedals({}), free);
+  if (Math.abs(c.d) < 1) assert(Math.abs(wrapAngle(c.heading - h)) < 1e-9 && c.v < v && c.braking === 0, 'steered, sped up or braked by itself');
+});
+prop('1.5.0', 'aid settings saved by older versions are ignored', () => {
+  store.set('mgp.settings', JSON.stringify({ autoThrottle: true, steerAssist: 2, brakeAssist: 2 }));
+  assert.deepStrictEqual(loadSettings(), DEFAULTS);
+  store.clear();
 }, 1);
-prop('1.4.0', 'on Easy, a player who never steers or brakes completes a lap', (t) => {
-  const s = new Session(t, t.id, 'practice', DEFAULTS, 3);
-  let hard = 0;
-  for (let k = 0; k < 400 / DT && s.lap < 1; k++) {
-    s.step(DT, pedals({ throttle: 1 }), DEFAULTS);
-    if (s.player.impact > 8) hard++;
+prop('1.5.0', 'the practice line stays on the tarmac', (t) => {
+  const i = Math.floor(rnd(0, t.N));
+  assert(Math.abs(t.ideal.offset[i]) <= Math.min(t.w[i], t.road[i]) / 2 - 1.3, `offset ${t.ideal.offset[i]} on road ${t.road[i]}`);
+});
+prop('1.5.0', 'the practice line is a quicker lap than the centre of the road', (t) => {
+  assert(t.ideal.time < profile(t).time * 0.95, `${t.ideal.time.toFixed(1)} s vs ${profile(t).time.toFixed(1)} s`);
+}, TRACKS.length);
+prop('1.5.0', 'a car following the practice line and its red zones completes a lap', (t) => {
+  const line = t.ideal, c = car(t, 0, 0);
+  let prog = 0, last = c.s, hits = 0, was = false;
+  for (let k = 0; k < 300 / DT && prog < t.length; k++) {
+    const i = t.index(c.s + 5 + c.v * 0.25), e = wrapAngle(Math.atan2(line.x[i] - c.x, line.z[i] - c.z) - c.heading);
+    const v = line.v[t.index(c.s + c.v * 0.2)] * 0.95;
+    c.step(DT, pedals({ steer: clamp(-e * 5, -1, 1), throttle: c.v > v ? 0 : 1, brake: clamp((c.v - v) / 4, 0, 1) }), free);
+    let ds = c.s - last; if (ds < -t.length / 2) ds += t.length; if (ds > t.length / 2) ds -= t.length; last = c.s; prog += ds;
+    if (c.impact > 8 && !was) hits++;
+    was = c.impact > 8;
   }
-  assert(s.lap === 1, 'did not finish');
-  assert(hard < 20, `${hard} hard hits`);
+  assert(prog >= t.length && hits < 5, `${(prog / t.length * 100).toFixed(0)}% done, ${hits} hard hits`);
 }, TRACKS.length);
-prop('1.4.0', 'with aids off, braking when the HUD says so prevents most wall hits', (t) => {
-  const lap = (useCue) => {
-    const c = car(t, 0, 0);
-    let prog = 0, last = c.s, hits = 0, was = false, cue = false;
-    for (let k = 0; k < 500 / DT && prog < t.length; k++) {
-      if (k % 30 === 0) cue = c.brakeCue; // a quarter of a second to react
-      const a = t.at(c.s + 8 + c.v * 0.45), e = wrapAngle(Math.atan2(a.x - c.x, a.z - c.z) - c.heading);
-      c.step(DT, pedals({ steer: clamp(-e * 3, -1, 1), throttle: useCue && cue ? 0 : 1, brake: useCue && cue ? 1 : 0 }), free);
-      let ds = c.s - last; if (ds < -t.length / 2) ds += t.length; if (ds > t.length / 2) ds -= t.length; last = c.s; prog += ds;
-      if (c.impact > 8 && !was) hits++;
-      was = c.impact > 8;
-    }
-    assert(prog >= t.length, 'did not finish');
-    return hits;
-  };
-  const without = lap(false), with_ = lap(true);
-  assert(with_ * 3 <= without, `${with_} hits with the cue, ${without} without`);
-}, TRACKS.length);
+prop('1.5.0', 'after the finish the car slows without driving into the barriers', (t) => {
+  const s = new Session(t, t.id, 'practice', DEFAULTS, 3);
+  s.player.reset(0, rnd(-3, 3), rnd(30, 80)); // the finish line; results cover the screen about 3 s later
+  s.lastS = s.player.s; s.finished = true;
+  let hard = 0;
+  for (let k = 0; k < 4 / DT; k++) { s.step(DT, pedals({}), DEFAULTS); if (s.player.impact > 8) hard++; }
+  assert(hard === 0 && s.player.v < 60, `${hard} hard hits, ${s.player.v.toFixed(0)} m/s`);
+}, 20);
 
 console.log(`\n${total - failed}/${total} properties hold`);
 process.exit(failed ? 1 : 0);

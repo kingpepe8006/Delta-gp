@@ -4,13 +4,15 @@ import { Track } from './tracks/track.js';
 import { buildWorld } from './tracks/builder.js';
 import { Session, MODES, clearRecords, fmtTime } from './physics/timing.js';
 import { PRESETS } from './config/presets.js';
-import { DEFAULTS, AIDS } from './config/defaults.js';
+import { DEFAULTS } from './config/defaults.js';
 import { store } from './store/gameStore.js';
 import { createRenderer } from './scene/renderer.js';
 import { loadTextures } from './scene/materials.js';
 import { CameraRig, CAMERAS } from './scene/cameraRig.js';
 import { createGarage, poseCar } from './cars/carBuilder.js';
 import { createSkids } from './effects/skids.js';
+import { idealLine } from './tracks/idealLine.js';
+import { createRacingLine } from './scene/racingLine.js';
 import { createAudio } from './audio/audioBus.js';
 import { createInput } from './ui/touchControls.js';
 import { progress, paintFrame } from './ui/loading.js';
@@ -48,6 +50,7 @@ async function boot() {
   const rivals = Array.from({ length: 11 }, (_, i) => garage.rival(i < 7 ? colors[i] : new THREE.Color(colors[i - 7]).offsetHSL(0.04, -0.15, 0.2).getHex()));
   const ghosts = { best: garage.rival(0x35c8ff, true), last: garage.rival(0xffa23a, true) };
   const skids = createSkids(scene);
+  let racingLine = null; // worked out the first time Practice is opened
   const rig = new CameraRig(camera);
   const audio = createAudio();
   audio.setLevels(settings);
@@ -57,7 +60,6 @@ async function boot() {
   let menuAngle = 0.6, accumulator = 0, clockTime = 0, finishDelay = 0;
   const showcase = { x: 0, z: 0, y: 0, heading: 0 };
   const applyControls = () => {
-    document.body.classList.toggle('auto', settings.autoThrottle);
     document.body.classList.toggle('manual', settings.manual);
     document.body.classList.toggle('slider', settings.steering === 'slider');
     document.body.classList.toggle('tilt', settings.steering === 'tilt');
@@ -77,6 +79,7 @@ async function boot() {
     if (settings.quality !== built.quality || settings.time !== built.time) { location.reload(); return; }
     store.phase = 'menu'; store.session = null;
     hideCars(); skids.clear(); audio.silence(); input.clear();
+    if (racingLine) racingLine.visible = false;
     const f = track.at(-14, 0);
     Object.assign(showcase, { x: f.x, y: f.y, z: f.z, heading: f.heading });
     garage.hero.root.position.set(f.x, f.y + 0.02, f.z);
@@ -88,6 +91,8 @@ async function boot() {
     audio.init(); audio.resume();
     store.session = new Session(track, mapId, mode, settings, laps);
     store.phase = 'drive'; accumulator = 0; finishDelay = 0;
+    if (mode === 'practice') racingLine ??= createRacingLine(scene, track, idealLine(track));
+    if (racingLine) racingLine.visible = mode === 'practice';
     hideCars(); skids.clear(); rig.snap(); input.clear(); input.calibrate(); hud.reset();
     store.session.ai.forEach((_, i) => { rivals[i].root.visible = true; });
     ui.showScreen('hud');
@@ -104,7 +109,6 @@ async function boot() {
     click: () => { audio.init(); if (store.phase !== 'pause') audio.resume(); audio.click(); },
     map: (id) => { store.selectMap(id); location.reload(); },
     set: (key, value) => {
-      if (key === 'aids') { Object.assign(settings, AIDS[value]); persist(); applyControls(); return; }
       if (settings[key] === value) return;
       settings[key] = value; persist();
       if (key === 'livery') garage.setLivery(value);
@@ -113,7 +117,7 @@ async function boot() {
     settings: () => { buildSettings(settings, change); ui.overlay('settings', true); },
     records: () => ui.showRecords(mapId),
     close: () => {
-      ui.overlay('settings', false); ui.overlay('records', false); ui.buildMenu.refresh();
+      ui.overlay('settings', false); ui.overlay('records', false);
       if (store.phase === 'menu' && (built.quality !== settings.quality || built.time !== settings.time)) location.reload();
     },
     defaults: () => { Object.assign(settings, DEFAULTS); persist(); buildSettings(settings, change); applyControls(); audio.setLevels(settings); garage.setLivery(settings.livery); resize(); },

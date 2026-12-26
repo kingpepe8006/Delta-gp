@@ -26,7 +26,7 @@ export class Vehicle {
   reset(s, d, speed) {
     const f = this.track.at(s, d);
     Object.assign(this, { x: f.x, z: f.z, y: f.y, heading: f.heading, v: speed, steer: 0, slip: 0, idx: f.i, s: this.track.wrapS(s), d,
-      load: 0, wallTime: 0, revHold: 0, gear: 1, rpm: 0.2, energy: 1, impact: 0, scrape: false, onKerb: false, squeal: 0, drsOpen: false, braking: 0, throttle: 0, boosting: false, brakeCue: false });
+      load: 0, wallTime: 0, revHold: 0, gear: 1, rpm: 0.2, energy: 1, impact: 0, scrape: false, onKerb: false, squeal: 0, drsOpen: false, braking: 0, throttle: 0, boosting: false });
   }
 
   drsAllowed() {
@@ -45,14 +45,6 @@ export class Vehicle {
     const agility = clamp(1.25 - (av - 15) * 0.4 / 40, 0.85, 1.25);
     const rate = (Math.abs(input.steer) > Math.abs(this.steer) && input.steer * this.steer >= 0 ? 3.6 : 7) * agility;
     this.steer += clamp(input.steer - this.steer, -rate * dt, rate * dt);
-
-    // With braking assist off, the HUD says when to brake, early enough for a person to react.
-    this.brakeCue = !opts.brakeAssist && v > 22 && v > t.speed[t.index(this.s + v * 0.75)] * 1.02;
-    if (opts.brakeAssist > 0 && v > 8) {
-      const margin = opts.brakeAssist === 2 ? 0.9 : 1.07;
-      const target = t.speed[t.index(this.s + v * 0.22)] * margin * Math.min(1, Math.sqrt(this.tyres.grip)); // brake earlier on poor tyres
-      if (v > target) { brake = Math.max(brake, clamp((v - target) / 5, 0, 1)); throttle = 0; }
-    }
 
     if (opts.manual) {
       if (input.shiftUp && this.gear < 8) this.gear++;
@@ -120,17 +112,6 @@ export class Vehicle {
     const brakeGrip = 1 + 0.04 * smooth(brake, 0.05, 0.3) * (1 - smooth(brake, 0.3, 0.6)) - 0.14 * smooth(brake, 0.45, 0.95) * smooth(av, 25, 55);
     let yaw = -this.steer * maxYaw * brakeGrip * (v < 0 ? -1 : 1);
 
-    const ahead = t.at(this.s + clamp(av * (opts.steerAssist === 2 ? 0.4 : 0.28), 5, 34), 0, this.frame);
-    if (opts.steerAssist > 0 && v > 2) {
-      const tx = ahead.x + -ahead.tz * t.line[ahead.i] * 0.6 - this.x, tz = ahead.z + ahead.tx * t.line[ahead.i] * 0.6 - this.z;
-      const err = wrapAngle(Math.atan2(tx, tz) - this.heading);
-      if (Math.abs(err) < 1.6) {
-        const k = [0, 0.45, 2][opts.steerAssist] * (1 - Math.abs(this.steer) * 0.65);
-        yaw += clamp(err * 3.2, -maxYaw, maxYaw) * k;
-      }
-    }
-    // Assist can steer, but never beyond what the tyres can physically give.
-    yaw = clamp(yaw, -maxYaw, maxYaw);
     this.heading = wrapAngle(this.heading + yaw * dt);
 
     const load = (av * Math.abs(yaw)) / lat;

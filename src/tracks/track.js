@@ -10,6 +10,8 @@ export class Track {
     this.x = new Float32Array(N); this.y = new Float32Array(N); this.z = new Float32Array(N); this.w = new Float32Array(N);
     this.tx = new Float32Array(N); this.tz = new Float32Array(N); this.s = new Float32Array(N); this.seg = new Float32Array(N);
     for (let i = 0; i < N; i++) [this.x[i], this.y[i], this.z[i], this.w[i]] = t[i];
+    // Spa also lists the tarmac width; the drivable width there includes painted runoff.
+    this.road = Float32Array.from(t, (p) => p[4] ?? p[3]);
     let len = 0;
     for (let i = 0; i < N; i++) {
       const j = (i + 1) % N;

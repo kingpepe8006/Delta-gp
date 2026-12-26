@@ -13,8 +13,6 @@ const SECTIONS = [
   ]],
   [0, 'Controls & audio', [
     { key: 'steering', label: 'Steering', icon: 'wheel', choice: [['buttons', 'Buttons'], ['slider', 'Slider'], ['tilt', 'Tilt']] },
-    { key: 'autoThrottle', label: 'Auto throttle', toggle: true },
-    { key: 'brakeAssist', label: 'Braking assist', choice: [[0, 'Off'], [1, 'Medium'], [2, 'High']] },
     { key: 'haptics', label: 'Vibration', icon: 'vibrate', toggle: true },
     { key: 'engine', label: 'Engine volume', icon: 'speaker', range: [0, 1, 0.05], fmt: pct },
   ]],
@@ -25,7 +23,6 @@ const SECTIONS = [
   ]],
   [1, 'Driving & sound', [
     { key: 'sensitivity', label: 'Steering sensitivity', icon: 'sliders', range: [0.5, 1.5, 0.05], fmt: pct },
-    { key: 'steerAssist', label: 'Steering assist', choice: [[0, 'Off'], [1, 'Medium'], [2, 'High']] },
     { key: 'manual', label: 'Manual gears', toggle: true },
     { key: 'master', label: 'Master volume', icon: 'speaker', range: [0, 1, 0.05], fmt: pct },
     { key: 'sfx', label: 'Effects volume', range: [0, 1, 0.05], fmt: pct },
