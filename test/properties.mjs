@@ -69,8 +69,8 @@ function prop(version, name, check, runs = RUNS) {
   console.log(`ok   [${version}] ${name}`);
 }
 
-// ---- rival AI (1.1.4)
-prop('1.1.4', 'a centred car ahead never makes the pass side flicker', (t) => {
+// ---- rival AI (1.3.0)
+prop('1.3.0', 'a centred car ahead never makes the pass side flicker', (t) => {
   const s = wide(t); if (s === null) return;
   const me = rival(t, s, rnd(-1, 1), 60), slow = rival(t, s + rnd(12, 20), 0, 30);
   let side = 0, flips = 0;
@@ -82,7 +82,7 @@ prop('1.1.4', 'a centred car ahead never makes the pass side flicker', (t) => {
   }
   assert(flips === 0, `${flips} side changes`);
 });
-prop('1.1.4', 'a car alongside is given room, even with a slower car ahead', (t) => {
+prop('1.3.0', 'a car alongside is given room, even with a slower car ahead', (t) => {
   const s = wide(t); if (s === null) return;
   const sign = pick([-1, 1]), me = rival(t, s, 0, 40), beside = rival(t, s + rnd(-1, 1), sign * rnd(0.8, 2), 40), ahead = rival(t, s + 10, -sign * rnd(0, 1), 25);
   const before = Math.abs(me.d - beside.d);
@@ -92,14 +92,14 @@ prop('1.1.4', 'a car alongside is given room, even with a slower car ahead', (t)
   }
   assert(Math.abs(me.d - beside.d) > before, 'moved toward the car alongside');
 });
-prop('1.1.4', 'a pass never picks a lane that is occupied', (t) => {
+prop('1.3.0', 'a pass never picks a lane that is occupied', (t) => {
   const s = wide(t); if (s === null) return;
   const me = rival(t, s, 0, 55), slow = rival(t, s + 14, 0, 30);
   const blockers = [-2.5, 2.5].map((d) => rival(t, s + rnd(5.5, 6.9), d, 55));
   me.update(DT, [me, slow, ...blockers], 10, me.prog);
   assert(me.passSide === 0, 'started a pass into a blocked lane');
 });
-prop('1.1.4', 'a rival never drives through a stopped car in its lane', (t) => {
+prop('1.3.0', 'a rival never drives through a stopped car in its lane', (t) => {
   const s = rnd(0, t.length), me = rival(t, s, 0, rnd(20, 80), level()), stopped = rival(t, s + 200, 0, 0);
   for (let k = 0; k < 2400; k++) {
     stopped.d = me.d;
@@ -109,18 +109,18 @@ prop('1.1.4', 'a rival never drives through a stopped car in its lane', (t) => {
     stopped.s = t.wrapS(s + 200);
   }
 }, 40);
-prop('1.1.4', 'rubber-banding changes smoothly with the gap and stops after the finish', (t) => {
+prop('1.3.0', 'rubber-banding changes smoothly with the gap and stops after the finish', (t) => {
   const s = rnd(0, t.length), gap = rnd(-400, 400);
   const after = (g, finished) => { const a = rival(t, s, 0, 30, 'pro', 2); a.prog = 1000; a.finishTime = finished; a.update(0.1, [a], 10, 1000 - g); return a.v; };
   assert(Math.abs(after(gap, null) - after(gap + 1, null)) < 0.05, 'speed stepped with a 1 m gap change');
   assert.strictEqual(after(gap, 100), after(0, 100));
 });
-prop('1.1.4', 'a stopped rival does not slide sideways', (t) => {
+prop('1.3.0', 'a stopped rival does not slide sideways', (t) => {
   const a = rival(t, rnd(0, t.length), rnd(-2, 2), 0), wall = rival(t, a.s + 5.4, a.d, 0), d = a.d;
   for (let k = 0; k < 20; k++) a.update(0.1, [a, wall], 10, a.prog);
   assert(a.v === 0 && Math.abs(a.d - d) < 1e-6, `moved ${(a.d - d).toFixed(3)} m at ${a.v} m/s`);
 });
-prop('1.1.4', 'rivals stay on the road, finite, at any frame time', (t) => {
+prop('1.3.0', 'rivals stay on the road, finite, at any frame time', (t) => {
   const cars = Array.from({ length: 6 }, () => rival(t, rnd(0, 60), rnd(-6, 6), rnd(0, 89), level()));
   for (let k = 0; k < 300; k++) {
     const dt = pick([0, DT, 1 / 30, 0.5, 5, -1]);
@@ -134,19 +134,19 @@ prop('1.1.4', 'rivals stay on the road, finite, at any frame time', (t) => {
     }
   }
 }, 30);
-prop('1.1.4', 'drag at very high speed slows a rival without breaking it', (t) => {
+prop('1.3.0', 'drag at very high speed slows a rival without breaking it', (t) => {
   const a = rival(t, rnd(0, t.length), 0, rnd(150, 400), level());
   const v = a.v;
   a.update(0.05, [a], 10, a.prog);
   assert(Number.isFinite(a.v) && a.v >= 0 && a.v <= v, `${v} -> ${a.v}`);
 });
-prop('1.1.4', 'any start position and unknown difficulty are accepted', (t) => {
+prop('1.3.0', 'any start position and unknown difficulty are accepted', (t) => {
   const s = rnd(-5, 5) * t.length, a = new AIDriver(t, 1, s, 0, 'nonsense');
   assert(a.s >= 0 && a.s < t.length);
   assert.strictEqual(a.skill, new AIDriver(t, 1, s, 0, 'pro').skill);
 });
 
-// ---- handling (1.0.1, 1.1.3, 1.3.0)
+// ---- handling (1.0.1, 1.2.0, 2.1.0)
 const intoWall = (t, v, angle, s = rnd(0, t.length), inset = 0.76) => {
   const side = pick([-1, 1]), c = car(t, v, s);
   const f = t.at(s);
@@ -154,7 +154,7 @@ const intoWall = (t, v, angle, s = rnd(0, t.length), inset = 0.76) => {
   c.heading = wrapAngle(f.heading - side * angle);
   return c;
 };
-prop('1.1.3', 'one collision costs speed once, not on every tick', (t) => {
+prop('1.2.0', 'one collision costs speed once, not on every tick', (t) => {
   const c = intoWall(t, rnd(30, 70), rnd(0.3, 0.9));
   let drops = 0;
   for (let k = 0; k < 8; k++) {
@@ -164,7 +164,7 @@ prop('1.1.3', 'one collision costs speed once, not on every tick', (t) => {
   }
   assert(drops <= 1, `${drops} big speed losses`);
 });
-prop('1.1.3', 'wall heading correction does not depend on the frame rate', (t) => {
+prop('1.2.0', 'wall heading correction does not depend on the frame rate', (t) => {
   // gentle contact, so the once-per-hit speed penalty stays out of the comparison
   const s = rnd(0, t.length); if (Math.abs(t.k[t.index(s)]) > 0.002) return;
   const a = intoWall(t, rnd(10, 20), rnd(0.1, 0.25), s, 0.7501), b = car(t);
@@ -174,33 +174,33 @@ prop('1.1.3', 'wall heading correction does not depend on the frame rate', (t) =
   b.step(1 / 60, pedals({}), free);
   assert(Math.abs(wrapAngle(a.heading - b.heading)) < 0.012, `differs by ${wrapAngle(a.heading - b.heading).toFixed(3)} rad`);
 });
-prop('1.1.3', 'steering fades smoothly with brake pressure', (t) => {
+prop('1.2.0', 'steering fades smoothly with brake pressure', (t) => {
   const s = rnd(0, t.length), v = rnd(30, 80), b = rnd(0, 0.99);
   const turn = (brake) => { const c = car(t, v, s); c.steer = 1; const h = c.heading; c.step(DT, pedals({ steer: 1, brake }), free); return wrapAngle(c.heading - h); };
   assert(Math.abs(turn(b) - turn(b + 0.01)) < Math.abs(turn(0)) * 0.03, `step at brake ${b.toFixed(2)}`);
 });
-prop('1.1.3', 'the car can turn a hairpin but never tighter than 4.8 m radius', (t) => {
+prop('1.2.0', 'the car can turn a hairpin but never tighter than 4.8 m radius', (t) => {
   const c = car(t, rnd(3, 20)), h = c.heading;
   c.steer = 1;
   c.step(DT, pedals({ steer: 1 }), free);
   const yaw = Math.abs(wrapAngle(c.heading - h)) / DT;
   if (Math.abs(c.d) < 1) assert(yaw <= Math.abs(c.v) / 4.8 + 0.01 && (Math.abs(c.v) > 8 || yaw > Math.abs(c.v) / 6), `yaw ${yaw.toFixed(2)} at ${c.v.toFixed(1)}`);
 });
-prop('1.1.3', 'steering never adds grip beyond the tyres', (t) => {
+prop('1.2.0', 'steering never adds grip beyond the tyres', (t) => {
   const c = car(t, rnd(15, 89)), steer = pick([-1, 1]);
   c.heading = wrapAngle(c.heading + rnd(-1.4, 1.4)); c.steer = steer;
   const h = c.heading, v = c.v;
   c.step(DT, pedals({ steer }), free);
   if (Math.abs(c.d) < 1) assert(Math.abs(wrapAngle(c.heading - h)) / DT <= (latAccel(v) * 1.05) / Math.max(v, 6) + 0.01);
 });
-prop('1.1.3', 'traction is only cut while actually rubbing the wall', (t) => {
+prop('1.2.0', 'traction is only cut while actually rubbing the wall', (t) => {
   const s = rnd(0, t.length), v = rnd(10, 40);
   const a = car(t, v, s), b = car(t, v, s);
   b.wallTime = 0.12; // touched the wall a moment ago, but clear now
   for (const c of [a, b]) c.step(DT, pedals({ throttle: 1 }), free);
   assert(Math.abs(a.v - b.v) < 1e-9);
 });
-prop('1.1.3', 'reverse needs the brake held at a standstill', (t) => {
+prop('1.2.0', 'reverse needs the brake held at a standstill', (t) => {
   const c = car(t, rnd(0, 30));
   let stoppedFor = 0;
   for (let k = 0; k < 700; k++) {
@@ -209,18 +209,18 @@ prop('1.1.3', 'reverse needs the brake held at a standstill', (t) => {
     if (c.v < 0) { assert(stoppedFor > 0.3 || k === 0, `reversed after ${stoppedFor.toFixed(2)} s`); return; }
   }
 }, 100);
-prop('1.1.3', 'the car still steers under full braking', (t) => {
+prop('1.2.0', 'the car still steers under full braking', (t) => {
   const c = car(t, rnd(15, 85)), h = c.heading;
   c.steer = 1;
   c.step(DT, pedals({ steer: 1, brake: 1 }), free);
   if (Math.abs(c.d) < 1) assert(Math.abs(wrapAngle(c.heading - h)) > 0.0005);
 });
-prop('1.1.3', 'lifting off at speed slows the car', (t) => {
+prop('1.2.0', 'lifting off at speed slows the car', (t) => {
   const c = car(t, rnd(30, 88)), v = c.v;
   c.gear = 6; c.step(DT, pedals({}), free);
   assert(v - c.v > DRAG * v * v * DT, 'no engine braking');
 });
-prop('1.1.3', 'the car only slides near the grip limit', (t) => {
+prop('1.2.0', 'the car only slides near the grip limit', (t) => {
   const c = car(t, rnd(15, 85));
   for (let k = 0; k < 30; k++) c.step(DT, pedals({ throttle: 0.5 }), free);
   assert(Math.abs(c.slip) < 1e-6 || c.load > 0.8, `slip ${c.slip} at load ${c.load}`);
@@ -235,7 +235,7 @@ prop('1.0.1', 'nothing the player does can leave the circuit', (t) => {
     assert(Math.abs(c.d) <= t.at(c.s).w / 2, 'left the road');
   }
 }, 60);
-prop('1.3.0', 'rivals get no more launch grip than the player', (t) => {
+prop('2.1.0', 'rivals get no more launch grip than the player', (t) => {
   const a = rival(t, rnd(0, t.length), 0, rnd(0, 40), 'legend');
   const v = a.v;
   a.update(DT, [a], 10, a.prog);
@@ -258,25 +258,25 @@ prop('1.0.1', 'a corrupt ghost is discarded', () => {
   store.clear();
 });
 
-// ---- no driving aids, practice line (1.5.0)
-prop('1.5.0', 'the car only does what the player does', (t) => {
+// ---- no driving aids, practice line (2.3.0)
+prop('2.3.0', 'the car only does what the player does', (t) => {
   const s = rnd(0, t.length), c = car(t, rnd(10, 85), s), h = c.heading, v = c.v;
   c.step(DT, pedals({}), free);
   if (Math.abs(c.d) < 1) assert(Math.abs(wrapAngle(c.heading - h)) < 1e-9 && c.v < v && c.braking === 0, 'steered, sped up or braked by itself');
 });
-prop('1.5.0', 'aid settings saved by older versions are ignored', () => {
+prop('2.3.0', 'aid settings saved by older versions are ignored', () => {
   store.set('mgp.settings', JSON.stringify({ autoThrottle: true, steerAssist: 2, brakeAssist: 2 }));
   assert.deepStrictEqual(loadSettings(), DEFAULTS);
   store.clear();
 }, 1);
-prop('1.5.0', 'the practice line stays on the tarmac', (t) => {
+prop('2.3.0', 'the practice line stays on the tarmac', (t) => {
   const i = Math.floor(rnd(0, t.N));
   assert(Math.abs(t.ideal.offset[i]) <= Math.min(t.w[i], t.road[i]) / 2 - 1.3, `offset ${t.ideal.offset[i]} on road ${t.road[i]}`);
 });
-prop('1.5.0', 'the practice line is a quicker lap than the centre of the road', (t) => {
+prop('2.3.0', 'the practice line is a quicker lap than the centre of the road', (t) => {
   assert(t.ideal.time < profile(t).time * 0.95, `${t.ideal.time.toFixed(1)} s vs ${profile(t).time.toFixed(1)} s`);
 }, TRACKS.length);
-prop('1.5.0', 'a car following the practice line and its red zones completes a lap', (t) => {
+prop('2.3.0', 'a car following the practice line and its red zones completes a lap', (t) => {
   const line = t.ideal, c = car(t, 0, 0);
   let prog = 0, last = c.s, hits = 0, was = false;
   for (let k = 0; k < 300 / DT && prog < t.length; k++) {
@@ -289,7 +289,7 @@ prop('1.5.0', 'a car following the practice line and its red zones completes a l
   }
   assert(prog >= t.length && hits < 5, `${(prog / t.length * 100).toFixed(0)}% done, ${hits} hard hits`);
 }, TRACKS.length);
-prop('1.5.0', 'after the finish the car slows without driving into the barriers', (t) => {
+prop('2.3.0', 'after the finish the car slows without driving into the barriers', (t) => {
   const s = new Session(t, t.id, 'practice', DEFAULTS, 3);
   s.player.reset(0, rnd(-3, 3), rnd(30, 80)); // the finish line; results cover the screen about 3 s later
   s.lastS = s.player.s; s.finished = true;
@@ -298,7 +298,7 @@ prop('1.5.0', 'after the finish the car slows without driving into the barriers'
   assert(hard === 0 && s.player.v < 60, `${hard} hard hits, ${s.player.v.toFixed(0)} m/s`);
 }, 20);
 
-// ---- tilt steering (1.5.1)
+// ---- tilt steering (2.3.1)
 const { tiltSteer } = await load('src/ui/tilt.js');
 /** deviceorientation angles for a phone turned `roll` degrees right and leaned back `lean` degrees. */
 function held(roll, lean, angle) {
@@ -307,16 +307,16 @@ function held(roll, lean, angle) {
   const x = right * Math.cos(a) + top * Math.sin(a), y = -right * Math.sin(a) + top * Math.cos(a);
   return [(Math.asin(clamp(y, -1, 1)) * 180) / Math.PI, (Math.atan2(-x, z) * 180) / Math.PI, angle];
 }
-prop('1.5.1', 'a level phone drives straight however far it is leaned back', () => {
+prop('2.3.1', 'a level phone drives straight however far it is leaned back', () => {
   assert.strictEqual(Math.abs(tiltSteer(...held(rnd(-1.5, 1.5), rnd(0, 89), pick([0, 90, 180, 270])))), 0);
 });
-prop('1.5.1', 'turning the phone like a wheel steers that way, equally on both sides', () => {
+prop('2.3.1', 'turning the phone like a wheel steers that way, equally on both sides', () => {
   const roll = rnd(5, 60), lean = rnd(0, 60), angle = pick([90, 270]);
   const r = tiltSteer(...held(roll, lean, angle)), l = tiltSteer(...held(-roll, lean, angle));
   assert(r > 0 && Math.abs(r + l) < 1e-9, `right ${r}, left ${l}`);
   assert(tiltSteer(...held(roll + 1, lean, angle)) >= r, 'more turn gave less steering');
 });
-prop('1.5.1', 'tilt steering never jumps', () => {
+prop('2.3.1', 'tilt steering never jumps', () => {
   const roll = rnd(-40, 40), lean = rnd(0, 89), angle = pick([90, 270]);
   assert(Math.abs(tiltSteer(...held(roll, lean, angle)) - tiltSteer(...held(roll + 0.5, lean + 0.5, angle))) < 0.06);
 });
