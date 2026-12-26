@@ -41,7 +41,8 @@ Spa-Francorchamps uses the TUMFTM racetrack-database centreline (LGPL-3.0); its 
 
 | Version | File | Status |
 |---|---|---|
-| 1.4.0 | [releases/DeltaGP-1.4.0.apk](releases/DeltaGP-1.4.0.apk) | **Current.** Driving aids choice (Easy, Standard, Pro), much stronger Easy help, BRAKE warning with braking assist off. Installs over 1.3.0. |
+| 1.4.1 | [releases/DeltaGP-1.4.1.apk](releases/DeltaGP-1.4.1.apk) | **Current.** Start menu setup panel is one scrolling column and more see-through. Installs over 1.4.0. |
+| 1.4.0 | [releases/DeltaGP-1.4.0.apk](releases/DeltaGP-1.4.0.apk) | Driving aids choice (Easy, Standard, Pro), much stronger Easy help, BRAKE warning with braking assist off. Installs over 1.3.0. |
 | 1.3.0 | [releases/DeltaGP-1.3.0.apk](releases/DeltaGP-1.3.0.apk) | 2026-style handling, soft/medium/hard tyres, rivals with their own driving styles. Installs over 1.2.0. |
 | 1.2.0 | [releases/DeltaGP-1.2.0.apk](releases/DeltaGP-1.2.0.apk) | Older. Adds Spa-Francorchamps. Signed with a new key: uninstall 1.1.4 or older before installing (saved records are lost). |
 | 1.1.4 | [releases/DeltaGP-1.1.4.apk](releases/DeltaGP-1.1.4.apk) | Older. Rival AI rewritten: no left-right twitching behind slower cars, passing side is held briefly and falls back to the other side when blocked, side-by-side cars keep clearance and take priority over passing, a pass only goes into a clear lane, braking starts earlier from closing speed, rubber-banding ramps smoothly and stops at the finish, rivals no longer crab sideways when stopped, and the track edge is checked against the current section. |
