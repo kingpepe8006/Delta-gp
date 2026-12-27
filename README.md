@@ -44,7 +44,8 @@ patch for fixes and small tweaks.
 
 | Version | File | Status |
 |---|---|---|
-| 2.3.1 | [releases/DeltaGP-2.3.1.apk](releases/DeltaGP-2.3.1.apk) | **Current.** Tilt steering rewritten: hold the phone level to go straight, no calibration. Installs over 2.3.0. |
+| 2.4.0 | [releases/DeltaGP-2.4.0.apk](releases/DeltaGP-2.4.0.apk) | **Current.** Tyre temperature and wear, timed grid launch, hills, lock-ups and wheelspin, smarter rivals. Installs over 2.3.1. |
+| 2.3.1 | [releases/DeltaGP-2.3.1.apk](releases/DeltaGP-2.3.1.apk) | Tilt steering rewritten: hold the phone level to go straight, no calibration. Installs over 2.3.0. |
 | 2.3.0 | [releases/DeltaGP-2.3.0.apk](releases/DeltaGP-2.3.0.apk) | All driving aids removed. Practice shows the fastest line. Installs over 2.2.1. |
 | 2.2.1 | [releases/DeltaGP-2.2.1.apk](releases/DeltaGP-2.2.1.apk) | Start menu setup panel is one scrolling column and more see-through. Installs over 2.2.0. |
 | 2.2.0 | [releases/DeltaGP-2.2.0.apk](releases/DeltaGP-2.2.0.apk) | Driving aids choice (Easy, Standard, Pro), much stronger Easy help, BRAKE warning with braking assist off. Installs over 2.1.0. |

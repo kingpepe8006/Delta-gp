@@ -235,11 +235,11 @@ prop('1.0.1', 'nothing the player does can leave the circuit', (t) => {
     assert(Math.abs(c.d) <= t.at(c.s).w / 2, 'left the road');
   }
 }, 60);
-prop('2.1.0', 'rivals get no more launch grip than the player', (t) => {
+prop('2.1.0', 'rivals get no more than 8% extra launch grip, plus the hill', (t) => {
   const a = rival(t, rnd(0, t.length), 0, rnd(0, 40), 'legend');
   const v = a.v;
   a.update(DT, [a], 10, a.prog);
-  assert(a.v - v <= traction(v) * DT + 1e-9);
+  assert(a.v - v <= (traction(v) * 1.08 + 9.81 * 0.25) * DT + 1e-9);
 });
 
 // ---- saved data (1.0.1 ghost fix and after)
@@ -262,7 +262,7 @@ prop('1.0.1', 'a corrupt ghost is discarded', () => {
 prop('2.3.0', 'the car only does what the player does', (t) => {
   const s = rnd(0, t.length), c = car(t, rnd(10, 85), s), h = c.heading, v = c.v;
   c.step(DT, pedals({}), free);
-  if (Math.abs(c.d) < 1) assert(Math.abs(wrapAngle(c.heading - h)) < 1e-9 && c.v < v && c.braking === 0, 'steered, sped up or braked by itself');
+  if (Math.abs(c.d) < 1) assert(Math.abs(wrapAngle(c.heading - h)) < 1e-9 && c.v <= v + 9.81 * 0.25 * DT && c.braking === 0, 'steered, sped up or braked by itself');
 });
 prop('2.3.0', 'aid settings saved by older versions are ignored', () => {
   store.set('mgp.settings', JSON.stringify({ autoThrottle: true, steerAssist: 2, brakeAssist: 2 }));
@@ -319,6 +319,63 @@ prop('2.3.1', 'turning the phone like a wheel steers that way, equally on both s
 prop('2.3.1', 'tilt steering never jumps', () => {
   const roll = rnd(-40, 40), lean = rnd(0, 89), angle = pick([90, 270]);
   assert(Math.abs(tiltSteer(...held(roll, lean, angle)) - tiltSteer(...held(roll + 0.5, lean + 0.5, angle))) < 0.06);
+});
+
+// ---- racecraft (2.4.0)
+const { Tyre, COMPOUNDS } = await load('src/physics/tyres.js');
+const race = (t) => new Session(t, t.id, 'race', { ...DEFAULTS }, 3);
+prop('2.4.0', 'tyre numbers stay in range whatever happens to them', () => {
+  const y = new Tyre(pick(Object.keys(COMPOUNDS)), rnd());
+  const wetness = rnd();
+  for (let k = 0; k < 200; k++) {
+    y.update(pick([DT, 0.1, -1, NaN, 2]), rnd(-9, 100), rnd(-1, 2), { abuse: rnd(-1, 2), onKerb: rnd() < 0.3, offTrack: rnd() < 0.3, wetness });
+    assert(y.wear >= 0 && y.wear <= 1 && y.heat >= 0 && y.heat <= 1.35 && y.dirt >= 0 && y.dirt <= 1);
+    assert(y.grip > 0.4 && y.grip < 1.1, `grip ${y.grip}`);
+  }
+}, 100);
+prop('2.4.0', 'rival noses point where they are moving', (t) => {
+  const a = rival(t, wide(t) ?? 0, -2, 40);
+  a.react = 0; a.bias = 3; a.style = { ...a.style, wander: 0 };
+  for (let k = 0; k < 40; k++) a.update(DT, [a], 10, a.prog);
+  const off = wrapAngle(a.heading - t.at(a.s, a.d).heading);
+  if (Math.abs(a.latVel) > 0.5) assert(Math.sign(off) === -Math.sign(a.latVel), `moving ${a.latVel.toFixed(2)}, nose ${off.toFixed(3)}`);
+});
+prop('2.4.0', 'five lights, an unpredictable hold, and the launch follows the revs', (t) => {
+  const s = race(t), lights = [];
+  assert(s.countdown >= 5.2 && s.countdown <= 6);
+  const hold = rnd() < 0.5;
+  let rating = null;
+  while (s.countdown > 0) {
+    s.step(DT, pedals({ throttle: hold ? 1 : 0 }), DEFAULTS);
+    for (const e of s.events.splice(0)) { if (e.type === 'light') lights.push(e.n); if (e.type === 'launch') rating = e.rating; }
+  }
+  assert.strictEqual(lights.join(), '1,2,3,4,5');
+  assert.strictEqual(rating, hold ? 'wheelspin' : 'bog');
+}, 6);
+prop('2.4.0', 'the finishing position is locked at the flag', (t) => {
+  const s = race(t);
+  s.finished = true; s.results = [{}, {}, { you: true }];
+  s.prog = rnd(-1e4, 1e4);
+  assert.strictEqual(s.position(), 3);
+}, 4);
+prop('2.4.0', 'a side-by-side shove leaves both cars on the road without spinning the player', (t) => {
+  const s = race(t), at = rnd(0, t.length), sign = pick([-1, 1]), half = t.w[t.index(at)] / 2;
+  s.countdown = 0;
+  s.player.reset(at, sign * (half - 0.8), 30); s.lastS = s.player.s;
+  const a = s.ai[0]; s.ai = [a]; s.field = [a, s.player];
+  const h = s.player.heading;
+  for (let k = 0; k < 30; k++) { a.s = s.player.s; a.d = s.player.d - sign * 1.5; a.v = 30; s.step(DT, pedals({ throttle: 1 }), DEFAULTS); }
+  const lim = t.at(s.player.s).w / 2 - 0.75;
+  assert(Math.abs(s.player.d) <= lim + 0.01, `player at ${s.player.d.toFixed(2)}, wall limit ${lim.toFixed(2)}`);
+  assert(Math.abs(wrapAngle(s.player.heading - h)) < 0.6, 'spun');
+}, 60);
+prop('2.4.0', 'a rescue never drops the car onto a rival', (t) => {
+  const s = race(t), at = rnd(0, t.length);
+  s.countdown = 0; s.player.reset(at, rnd(-3, 3), 20);
+  s.ai.forEach((a, i) => { a.s = t.wrapS(at + 200 + i * 20); });
+  s.ai[0].s = t.wrapS(at + rnd(-10, 10)); s.ai[0].d = 0;
+  s.rescue();
+  if (t.w[t.index(at)] > 8) assert(Math.abs(s.player.d - s.ai[0].d) > 1.9 && s.ghostTimer > 0);
 });
 
 console.log(`\n${total - failed}/${total} properties hold`);

@@ -1,6 +1,6 @@
 {
   "name": "delta-gp",
-  "version": "2.3.1",
+  "version": "2.4.0",
   "description": "Delta GP: street-circuit racing game (Three.js + Android WebView)",
   "main": "index.js",
   "directories": {
