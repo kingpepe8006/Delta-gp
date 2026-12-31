@@ -1,0 +1,359 @@
+namespace blood_trailer
+
+pub const FPS: u64 = 30
+pub const SECONDS: u64 = 48
+/// Lights out, in seconds. The score drops on the same beat.
+pub const GO: f64 = 16.0
+
+/// Where a car is: distance round the lap, offset from the ideal line (+ is right), speed.
+@derive(Copy)
+pub struct Car { s: f64, off: f64, v: f64, pace: f64, shown: bool }
+
+@derive(Copy)
+pub struct Vec3 { x: f64, y: f64, z: f64 }
+
+@derive(Copy)
+pub struct Pose { pos: Vec3, heading: f64, steer: f64, kmh: f64, brake: f64, drs: f64, s: f64 }
+
+/// Camera moves. Offsets are (metres back, metres right, metres up) from the hero car.
+@derive(Copy)
+pub enum Cam {
+    /// Flies along the road, looking ahead.
+    Flight { s0: f64, s1: f64, h0: f64, h1: f64 },
+    /// Moves with the hero car, easing from one offset to another.
+    Follow { from: Vec3, to: Vec3, look_ahead: f64, look_up: f64 },
+    /// Stands beside the road and pans with the hero car.
+    Trackside { s: f64, right: f64, up: f64 },
+    /// Circles the hero car.
+    Orbit { a0: f64, a1: f64, r0: f64, r1: f64, h0: f64, h1: f64 },
+    /// Slides past the front of the grid at wheel height.
+    Dolly { s0: f64, s1: f64, right: f64, up: f64 },
+}
+
+/// How the twelve cars are set up at the start of a shot.
+@derive(Copy)
+pub enum Field {
+    /// Lined up on the grid, not moving.
+    Grid,
+    /// Nose to tail behind the hero, `gap` metres apart.
+    Pack { s: f64, gap: f64 },
+    /// Hero starts behind one rival and drives past it.
+    Pass { s: f64 },
+    /// Hero alone.
+    Solo { s: f64 },
+}
+
+pub struct Shot {
+    start: f64,
+    end: f64,
+    map: str,
+    field: Field,
+    cam: Cam,
+    fov0: f64,
+    fov1: f64,
+    roll: f64,
+    shake: f64,
+}
+
+fn v3(x: f64, y: f64, z: f64) -> Vec3 {
+    Vec3 { x: x, y: y, z: z }
+}
+
+fn shot(start: f64, end: f64, map: str, field: Field, cam: Cam, fov0: f64, fov1: f64, roll: f64, shake: f64) -> Shot {
+    Shot { start: start, end: end, map: map.clone(), field: field, cam: cam, fov0: fov0, fov1: fov1, roll: roll, shake: shake }
+}
+
+/// The edit. Every cut lands on a beat of the 120 BPM score.
+pub fn shot_list() -> Vec<Shot> {
+    let m = "macau"
+    let spa = "spa_francorchamps"
+    let l: Vec<Shot> = []
+    // cold open: the city
+    l.push(shot(0.0, 4.0, m, .Solo { s: 900.0 }, .Flight { s0: 40.0, s1: 190.0, h0: 34.0, h1: 17.0 }, 52.0, 46.0, 0.0, 0.0))
+    l.push(shot(4.0, 8.0, m, .Solo { s: 3000.0 }, .Flight { s0: 2450.0, s1: 2560.0, h0: 3.0, h1: 7.0 }, 48.0, 42.0, 0.03, 0.0))
+    // the grid
+    l.push(shot(8.0, 11.0, m, .Grid, .Dolly { s0: -92.0, s1: -12.0, right: 5.6, up: 0.75 }, 34.0, 34.0, 0.0, 0.0))
+    l.push(shot(11.0, 13.0, m, .Grid, .Orbit { a0: 2.5, a1: 3.5, r0: 5.2, r1: 4.2, h0: 0.55, h1: 0.8 }, 38.0, 32.0, 0.0, 0.0))
+    l.push(shot(13.0, 16.0, m, .Grid, .Follow { from: v3(11.0, -0.6, 1.3), to: v3(6.0, 0.0, 2.1), look_ahead: 16.0, look_up: 3.4 }, 50.0, 44.0, 0.0, 0.01))
+    // lights out
+    l.push(shot(16.0, 18.0, m, .Grid, .Follow { from: v3(4.2, 1.6, 0.6), to: v3(8.0, 2.2, 1.6), look_ahead: 14.0, look_up: 0.6 }, 62.0, 74.0, 0.04, 0.12))
+    l.push(shot(18.0, 20.0, m, .Pack { s: 430.0, gap: 9.0 }, .Trackside { s: 505.0, right: 5.0, up: 1.1 }, 30.0, 44.0, -0.05, 0.03))
+    l.push(shot(20.0, 22.0, m, .Pack { s: 1500.0, gap: 0.0 - 6.0 }, .Follow { from: v3(3.8, 2.9, 0.55), to: v3(1.6, 2.7, 0.65), look_ahead: 5.0, look_up: 0.4 }, 62.0, 62.0, 0.06, 0.05))
+    l.push(shot(22.0, 24.0, m, .Pack { s: 2000.0, gap: 8.0 }, .Follow { from: v3(-13.0, 0.4, 0.8), to: v3(-7.5, -0.4, 0.7), look_ahead: -4.0, look_up: 0.5 }, 30.0, 34.0, 0.0, 0.03))
+    l.push(shot(24.0, 26.0, m, .Pack { s: 3350.0, gap: 0.0 - 11.0 }, .Follow { from: v3(0.55, 0.0, 1.28), to: v3(0.55, 0.0, 1.28), look_ahead: 14.0, look_up: 0.75 }, 72.0, 76.0, 0.0, 0.05))
+    l.push(shot(26.0, 29.0, m, .Pass { s: 120.0 }, .Follow { from: v3(9.0, -1.6, 2.4), to: v3(3.0, -2.2, 1.3), look_ahead: 8.0, look_up: 0.4 }, 52.0, 52.0, -0.04, 0.03))
+    l.push(shot(29.0, 32.0, m, .Pack { s: 4200.0, gap: 0.0 - 7.5 }, .Follow { from: v3(5.0, 0.0, 19.0), to: v3(9.0, 3.0, 11.0), look_ahead: 6.0, look_up: 0.0 }, 48.0, 42.0, 0.0, 0.0))
+    // Spa
+    l.push(shot(32.0, 34.0, spa, .Solo { s: 3000.0 }, .Flight { s0: 760.0, s1: 850.0, h0: 30.0, h1: 14.0 }, 55.0, 48.0, 0.0, 0.0))
+    l.push(shot(34.0, 36.0, spa, .Pack { s: 940.0, gap: 8.0 }, .Trackside { s: 1020.0, right: 0.0 - 5.0, up: 0.7 }, 34.0, 52.0, 0.06, 0.04))
+    l.push(shot(36.0, 38.0, spa, .Pack { s: 1150.0, gap: 0.0 - 9.0 }, .Follow { from: v3(6.0, 0.8, 1.9), to: v3(4.6, -0.8, 1.2), look_ahead: 10.0, look_up: 0.6 }, 66.0, 72.0, 0.0, 0.06))
+    l.push(shot(38.0, 40.0, spa, .Pass { s: 2150.0 }, .Follow { from: v3(-9.0, 1.4, 1.1), to: v3(8.0, 1.8, 2.2), look_ahead: 5.0, look_up: 0.4 }, 50.0, 50.0, 0.04, 0.04))
+    // end card
+    l.push(shot(40.0, 48.0, m, .Solo { s: 0.0 - 60.0 }, .Orbit { a0: 0.35, a1: 1.25, r0: 6.0, r1: 8.6, h0: 0.7, h1: 2.3 }, 40.0, 40.0, 0.0, 0.0))
+    l
+}
+
+/// Index of the shot on screen at time `t`.
+pub fn shot_at(shots: Vec<Shot>, t: f64) -> u64 {
+    for i in 0..shots.len() {
+        if t >= shots[i].start && t < shots[i].end { return i }
+    }
+    shots.len() - 1
+}
+
+fn grid_slot(i: u64) -> Car {
+    // Hero sits on the second row; staggered two by two behind the line.
+    let order = if i == 0 { 2 } else if i <= 2 { i - 1 } else { i }
+    let side: f64 = if order % 2 == 0 { -2.0 } else { 2.0 }
+    Car { s: -10.0 - order.to_f64() * 6.5, off: side, v: 0.0, pace: 1.0 - order.to_f64() * 0.012, shown: true }
+}
+
+/// The twelve cars at the first frame of a shot.
+pub fn line_up(track: Track, field: Field) -> Vec<Car> {
+    let cars: Vec<Car> = []
+    for i in 0..12 {
+        let k = i.to_f64()
+        let lane: f64 = if i % 2 == 0 { 1.9 } else { -1.9 }
+        let car = match field {
+            .Grid => grid_slot(i),
+            .Pack { s, gap } => {
+                let here = s - k * gap
+                let hero_off: f64 = if i == 0 { 0.0 } else { lane }
+                Car { s: here, off: hero_off, v: at(track, here).v * 0.9, pace: 0.9, shown: i < 7 }
+            },
+            .Pass { s } => {
+                let here = if i == 0 { s - 9.0 } else if i == 1 { s } else { s - 30.0 - k * 10.0 }
+                let pace = if i == 0 { 0.9 } else { 0.76 }
+                let off = if i == 0 { -1.5 } else if i == 1 { 1.2 } else { lane }
+                Car { s: here, off: off, v: at(track, here).v * pace, pace: pace, shown: i < 5 }
+            },
+            .Solo { s } => Car { s: s, off: 0.0, v: 0.0, pace: 0.0, shown: i == 0 },
+        }
+        cars.push(car)
+    }
+    cars
+}
+
+/// Advance the cars by one frame. On the grid they wait for lights out.
+pub fn drive(track: Track, mut cars: Vec<Car>, t: f64) {
+    let dt = 1.0 / FPS.to_f64()
+    for i in 0..cars.len() {
+        let c = cars[i]
+        if t < GO && c.v == 0.0 { continue }
+        if c.pace == 0.0 { continue }
+        let want = at(track, c.s).v * c.pace
+        let v = if c.v < want { std.f64.min(want, c.v + 14.0 * dt) } else { std.f64.max(want, c.v - 40.0 * dt) }
+        cars[i] = Car { s: c.s + v * dt, off: c.off, v: v, pace: c.pace, shown: c.shown }
+    }
+}
+
+/// Position of a path `s` metres round the lap, `off` metres right of the ideal line.
+fn path(track: Track, s: f64, off: f64, on_line: f64) -> Vec3 {
+    let p = at(track, s)
+    let bx = std.f64.lerp(p.x, p.lx, on_line)
+    let bz = std.f64.lerp(p.z, p.lz, on_line)
+    let x = bx - p.tz * off
+    let z = bz + p.tx * off
+    // never put a car in the barrier
+    let lateral = (x - p.x) * (0.0 - p.tz) + (z - p.z) * p.tx
+    let room = std.f64.max(p.w / 2.0 - 1.1, 0.0)
+    let extra = std.f64.clamp(lateral, 0.0 - room, room) - lateral
+    v3(x - p.tz * extra, p.y, z + p.tx * extra)
+}
+
+fn wrap_angle(a: f64) -> f64 {
+    std.f64.atan2(a.sin(), a.cos())
+}
+
+pub fn pose(track: Track, c: Car, grid: bool) -> Pose {
+    // cars pull from their grid boxes onto the racing line as they gather speed
+    let on_line = if grid { std.f64.clamp((c.v - 15.0) / 40.0, 0.0, 1.0) } else { 1.0 }
+    let a = path(track, c.s - 2.0, c.off, on_line)
+    let p = path(track, c.s, c.off, on_line)
+    let b = path(track, c.s + 2.0, c.off, on_line)
+    let heading = std.f64.atan2(b.x - a.x, b.z - a.z)
+    let before = std.f64.atan2(p.x - a.x, p.z - a.z)
+    let after = std.f64.atan2(b.x - p.x, b.z - p.z)
+    let steer = std.f64.clamp(0.0 - wrap_angle(after - before) * 7.0, -1.0, 1.0)
+    let slowing = c.v > 30.0 && at(track, c.s + 45.0).v * c.pace < c.v - 8.0
+    Pose {
+        pos: p,
+        heading: heading,
+        steer: steer,
+        kmh: c.v * 3.6,
+        brake: if slowing { 1.0 } else { 0.0 },
+        drs: if c.v > 70.0 && !slowing { 1.0 } else { 0.0 },
+        s: c.s,
+    }
+}
+
+fn ease(k: f64) -> f64 {
+    std.f64.smoothstep(0.0, 1.0, k)
+}
+
+/// A point `back`, `right` and `up` of a car.
+fn beside(p: Pose, back: f64, right: f64, up: f64) -> Vec3 {
+    let fx = p.heading.sin()
+    let fz = p.heading.cos()
+    v3(p.pos.x - fx * back - fz * right, p.pos.y + up, p.pos.z - fz * back + fx * right)
+}
+
+/// A point by the road, kept just inside the barriers.
+fn roadside(track: Track, s: f64, right: f64, up: f64) -> Vec3 {
+    let p = at(track, s)
+    let room = std.f64.max(p.w / 2.0 - 0.5, 0.0)
+    let r = std.f64.clamp(right, 0.0 - room, room)
+    v3(p.x - p.tz * r, p.y + up, p.z + p.tx * r)
+}
+
+/// Pull a low camera back inside the barriers next to distance `s`.
+pub fn inside(track: Track, v: Vec3, s: f64) -> Vec3 {
+    let p = at(track, s)
+    let lateral = (v.x - p.x) * (0.0 - p.tz) + (v.z - p.z) * p.tx
+    let room = std.f64.max(p.w / 2.0 - 0.4, 0.0)
+    let extra = std.f64.clamp(lateral, 0.0 - room, room) - lateral
+    v3(v.x - p.tz * extra, v.y, v.z + p.tx * extra)
+}
+
+/// Camera position and target, `k` of the way through a shot.
+pub fn frame_camera(track: Track, cam: Cam, hero: Pose, k: f64) -> (Vec3, Vec3) {
+    match cam {
+        .Flight { s0, s1, h0, h1 } => {
+            let s = std.f64.lerp(s0, s1, k)
+            let p = at(track, s)
+            let q = at(track, s + 55.0)
+            let h = std.f64.lerp(h0, h1, ease(k))
+            (v3(p.x, p.y + h, p.z), v3(q.x, q.y + h * 0.18, q.z))
+        },
+        .Follow { from, to, look_ahead, look_up } => {
+            let e = ease(k)
+            let at_cam = beside(hero, std.f64.lerp(from.x, to.x, e), std.f64.lerp(from.y, to.y, e), std.f64.lerp(from.z, to.z, e))
+            let back = std.f64.lerp(from.x, to.x, e)
+            let kept = if at_cam.y - hero.pos.y < 4.0 { inside(track, at_cam, hero.s - back) } else { at_cam }
+            (kept, beside(hero, 0.0 - look_ahead, 0.0, look_up))
+        },
+        .Trackside { s, right, up } => (roadside(track, s, right, up), beside(hero, 0.0, 0.0, 0.5)),
+        .Orbit { a0, a1, r0, r1, h0, h1 } => {
+            let e = ease(k)
+            let a = hero.heading + std.f64.lerp(a0, a1, e)
+            let r = std.f64.lerp(r0, r1, e)
+            let h = std.f64.lerp(h0, h1, e)
+            (v3(hero.pos.x + a.sin() * r, hero.pos.y + h, hero.pos.z + a.cos() * r), v3(hero.pos.x, hero.pos.y + 0.45, hero.pos.z))
+        },
+        .Dolly { s0, s1, right, up } => {
+            let s = std.f64.lerp(s0, s1, k)
+            (roadside(track, s, right, up), roadside(track, s + 7.0, -1.0, 0.55))
+        },
+    }
+}
+
+/// Title card at time `t`: text, small line under it, size, height on screen, opacity.
+pub fn title_at(t: f64) -> (str, str, f64, f64, f64) {
+    let cards: Vec<(f64, f64, str, str, f64, f64)> = []
+    cards.push((1.0, 3.7, "THE STREETS ARE CLOSED", "", 52.0, 360.0))
+    cards.push((5.0, 7.7, "TWELVE CARS.  NO ROOM.", "", 52.0, 360.0))
+    cards.push((16.1, 17.4, "LIGHTS OUT", "", 76.0, 210.0))
+    cards.push((32.1, 33.9, "SPA-FRANCORCHAMPS", "", 62.0, 250.0))
+    cards.push((42.0, 47.4, "DELTA GP", "MACAU  ·  SPA", 118.0, 215.0))
+    for i in 0..cards.len() {
+        let (from, to, text, sub, size, y) = cards[i]
+        if t >= from && t < to {
+            let a = std.f64.min(std.f64.clamp((t - from) / 0.35, 0.0, 1.0), std.f64.clamp((to - t) / 0.3, 0.0, 1.0))
+            return (text.clone(), sub.clone(), size, y, a)
+        }
+    }
+    ("".clone(), "".clone(), 40.0, 360.0, 0.0)
+}
+
+/// Black level: fade in, fade out, and a beat of darkness before lights out and at map changes.
+pub fn fade_at(t: f64) -> f64 {
+    let open = 1.0 - std.f64.clamp(t / 1.2, 0.0, 1.0)
+    let close = std.f64.clamp((t - 47.0) / 1.0, 0.0, 1.0)
+    let dips: [f64; 3] = [8.0, 32.0, 40.0]
+    let dip = 0.0
+    for i in 0..dips.len() {
+        dip = std.f64.max(dip, 1.0 - std.f64.clamp(std.f64.abs(t - dips[i]) / 0.25, 0.0, 1.0))
+    }
+    std.f64.max(dip, std.f64.max(open, close))
+}
+
+/// White flash on the big hits.
+pub fn flash_at(t: f64) -> f64 {
+    let hits: [f64; 3] = [16.0, 26.0, 34.0]
+    let f = 0.0
+    for i in 0..hits.len() {
+        let since = t - hits[i]
+        if since >= 0.0 && since < 0.3 { f = std.f64.max(f, (1.0 - since / 0.3) * 0.55) }
+    }
+    f
+}
+
+/// Start lights: 0 to 5 lit, or -1 once the race is on.
+pub fn lights_at(t: f64) -> i64 {
+    if t >= GO { return -1 }
+    if t < 13.6 { return 0 }
+    let n = ((t - 13.6) / 0.4).floor().to_i64() + 1
+    if n > 5 { 5 } else { n }
+}
+
+fn num(mut out: std.bytes.Bytes, x: f64) {
+    let r = (x * 1000.0).round() / 1000.0
+    out.push_str("$r")
+}
+
+fn row(mut out: std.bytes.Bytes, values: Vec<f64>) {
+    out.push_byte('[')
+    for i in 0..values.len() {
+        if i > 0 { out.push_byte(',') }
+        num(mut out, values[i])
+    }
+    out.push_byte(']')
+}
+
+/// Every frame of the trailer, one JSON object per line.
+pub fn direct(macau: Track, spa: Track) -> std.bytes.Bytes {
+    let shots = shot_list()
+    let out = std.bytes.Bytes.new()
+    let cars: Vec<Car> = []
+    let current: u64 = shots.len()
+    for n in 0..FPS * SECONDS {
+        let t = n.to_f64() / FPS.to_f64()
+        let i = shot_at(shots, t)
+        let on_spa = shots[i].map == "spa_francorchamps"
+        let grid = shots[i].field is .Grid
+        if i != current {
+            // the grid carries on across its own cuts, so the launch starts where the line-up left off
+            let carry = grid && current < shots.len() && shots[current].field is .Grid
+            if !carry { cars = if on_spa { line_up(spa, shots[i].field) } else { line_up(macau, shots[i].field) } }
+            current = i
+        }
+        let k = (t - shots[i].start) / (shots[i].end - shots[i].start)
+        let poses: Vec<Pose> = []
+        for c in 0..cars.len() {
+            poses.push(if on_spa { pose(spa, cars[c], grid) } else { pose(macau, cars[c], grid) })
+        }
+        let (eye, look) = if on_spa { frame_camera(spa, shots[i].cam, poses[0], k) } else { frame_camera(macau, shots[i].cam, poses[0], k) }
+        let q = shots[i].shake
+        let jx = (t * 47.0).sin() * q * 0.5 + (t * 29.0).sin() * q * 0.3
+        let jy = (t * 53.0).sin() * q * 0.4 + (t * 31.0).cos() * q * 0.3
+        let fov = std.f64.lerp(shots[i].fov0, shots[i].fov1, ease(k))
+        let map = shots[i].map
+        out.push_str("{\"map\":\"$map\",\"cam\":")
+        row(mut out, [eye.x + jx, eye.y + jy, eye.z, look.x, look.y, look.z, fov, shots[i].roll])
+        out.push_str(",\"cars\":[")
+        for c in 0..poses.len() {
+            if c > 0 { out.push_byte(',') }
+            let p = poses[c]
+            let shown = if cars[c].shown { 1.0 } else { 0.0 }
+            row(mut out, [p.pos.x, p.pos.y, p.pos.z, p.heading, p.steer, p.kmh, p.brake, p.drs, p.s, shown])
+        }
+        let (title, sub, size, ty, ta) = title_at(t)
+        let lights = lights_at(t)
+        let fade = fade_at(t)
+        let flash = flash_at(t)
+        let smoke: u64 = if t >= GO && t < GO + 1.2 { 1 } else { 0 }
+        out.push_str("],\"title\":\"$title\",\"sub\":\"$sub\",\"size\":$size,\"ty\":$ty,\"ta\":$ta,\"lights\":$lights,\"fade\":$fade,\"flash\":$flash,\"smoke\":$smoke}\n")
+        if on_spa { drive(spa, mut cars, t) } else { drive(macau, mut cars, t) }
+    }
+    out
+}

@@ -1,6 +1,11 @@
 # Delta GP
 
-Offline street-circuit racing game for Android: Three.js inside a minimal WebView shell.
+**Lights out on the streets of Macau and the hills of Spa-Francorchamps.** Delta GP is an offline open-wheel racing game for Android. Take on 11 rivals, manage your tyres and launch off the grid with no driving aids to bail you out. Built with Three.js in a minimal WebView shell.
+
+## Trailer
+[![Watch the Delta GP trailer](docs/trailer/poster.jpg)](docs/trailer/DeltaGP-trailer.mp4)
+
+*48 seconds, with sound. Choreographed in-engine footage; direction and music written in [Blood](https://github.com/anomalyco/blood).*
 
 ## Modes
 - **Grand Prix**: 3 laps against 11 AI rivals (Rookie / Pro / Legend).

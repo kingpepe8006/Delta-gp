@@ -1,0 +1,254 @@
+namespace blood_trailer
+
+pub const RATE: u64 = 44100
+const BEAT: f64 = 0.5
+
+/// Stereo mix bus.
+pub struct Mix { l: Vec<f64>, r: Vec<f64> }
+
+/// Repeatable white noise in -1..1.
+fn noise(n: u64) -> f64 {
+    let x = (n.to_f64() * 12.9898).sin() * 43758.5453
+    (x - x.floor()) * 2.0 - 1.0
+}
+
+fn hz(midi: f64) -> f64 {
+    440.0 * std.f64.pow(2.0, (midi - 69.0) / 12.0)
+}
+
+fn add(mut m: Mix, i: u64, v: f64, pan: f64) {
+    if i >= m.l.len() { return }
+    m.l[i] = m.l[i] + v * (1.0 - pan) * 0.5
+    m.r[i] = m.r[i] + v * (1.0 + pan) * 0.5
+}
+
+fn samples(seconds: f64) -> u64 {
+    (seconds * RATE.to_f64()).to_u64()
+}
+
+/// Falling sine thump.
+fn kick(mut m: Mix, at: f64, gain: f64) {
+    let start = samples(at)
+    let phase = 0.0
+    for n in 0..samples(0.45) {
+        let t = n.to_f64() / RATE.to_f64()
+        phase = phase + (42.0 + 110.0 * (0.0 - t * 28.0).exp()) / RATE.to_f64()
+        add(mut m, start + n, (phase * std.f64.TAU).sin() * (0.0 - t * 8.0).exp() * gain, 0.0)
+    }
+}
+
+/// Noise burst with a tone underneath.
+fn snare(mut m: Mix, at: f64, gain: f64) {
+    let start = samples(at)
+    let last = 0.0
+    for n in 0..samples(0.3) {
+        let t = n.to_f64() / RATE.to_f64()
+        let white = noise(start + n)
+        let high = white - last * 0.6
+        last = white
+        let body = (t * 190.0 * std.f64.TAU).sin() * (0.0 - t * 22.0).exp()
+        add(mut m, start + n, (high * (0.0 - t * 16.0).exp() * 0.6 + body) * gain, 0.1)
+    }
+}
+
+fn hat(mut m: Mix, at: f64, gain: f64, pan: f64) {
+    let start = samples(at)
+    let last = 0.0
+    for n in 0..samples(0.07) {
+        let t = n.to_f64() / RATE.to_f64()
+        let white = noise(start + n * 3 + 7)
+        add(mut m, start + n, (white - last) * (0.0 - t * 70.0).exp() * gain, pan)
+        last = white
+    }
+}
+
+/// Detuned saws through a one-pole low-pass, with a soft attack and release.
+fn synth(mut m: Mix, at: f64, dur: f64, midi: f64, gain: f64, cutoff: f64, attack: f64, pan: f64) {
+    let start = samples(at)
+    let f = hz(midi)
+    let k = 1.0 - (0.0 - std.f64.TAU * cutoff / RATE.to_f64()).exp()
+    let low = 0.0
+    let release = 0.12
+    for n in 0..samples(dur + release) {
+        let t = n.to_f64() / RATE.to_f64()
+        let a = t * f * 0.996
+        let b = t * f * 1.004
+        let saw = (a - a.floor()) + (b - b.floor()) - 1.0
+        low = low + k * (saw - low)
+        let env = std.f64.min(1.0, t / attack) * std.f64.clamp((dur + release - t) / release, 0.0, 1.0)
+        add(mut m, start + n, low * env * gain, pan)
+    }
+}
+
+/// Big downward boom for the hits.
+fn impact(mut m: Mix, at: f64, gain: f64) {
+    let start = samples(at)
+    let phase = 0.0
+    let low = 0.0
+    for n in 0..samples(2.2) {
+        let t = n.to_f64() / RATE.to_f64()
+        phase = phase + (31.0 + 60.0 * (0.0 - t * 6.0).exp()) / RATE.to_f64()
+        low = low + 0.08 * (noise(start + n) - low)
+        let v = (phase * std.f64.TAU).sin() * (0.0 - t * 2.2).exp() + low * (0.0 - t * 3.5).exp() * 1.6
+        add(mut m, start + n, v * gain, 0.0)
+    }
+}
+
+/// Noise swelling up into a cut.
+fn riser(mut m: Mix, end: f64, dur: f64, gain: f64) {
+    let start = samples(end - dur)
+    let low = 0.0
+    for n in 0..samples(dur) {
+        let k = n.to_f64() / samples(dur).to_f64()
+        low = low + (0.02 + 0.45 * k * k) * (noise(start + n) - low)
+        add(mut m, start + n, low * k * k * gain, (k * 9.0).sin() * 0.3)
+    }
+}
+
+/// An engine going past: pitch drops as it passes and it sweeps across the speakers.
+fn flyby(mut m: Mix, at: f64, dir: f64, gain: f64) {
+    let start = samples(at - 0.8)
+    let phase = 0.0
+    let low = 0.0
+    for n in 0..samples(1.6) {
+        let t = n.to_f64() / RATE.to_f64() - 0.8
+        let f = 230.0 - 80.0 * std.f64.tanh(t * 6.0)
+        phase = phase + f / RATE.to_f64()
+        let saw = 2.0 * (phase - phase.floor()) - 1.0
+        let buzz = 2.0 * (phase * 2.01 - (phase * 2.01).floor()) - 1.0
+        low = low + 0.25 * (saw + buzz * 0.6 - low)
+        let env = (0.0 - t * t * 14.0).exp()
+        add(mut m, start + n, low * env * gain, std.f64.clamp(t * 2.5 * dir, -1.0, 1.0))
+    }
+}
+
+/// Chords of the drive section: D minor, B flat, F, C.
+fn chord(bar: u64) -> (f64, f64, f64) {
+    let i = bar % 4
+    if i == 0 { (50.0, 53.0, 57.0) } else if i == 1 { (46.0, 50.0, 53.0) } else if i == 2 { (53.0, 57.0, 60.0) } else { (48.0, 52.0, 55.0) }
+}
+
+/// Drums, bass ostinato, stabs and arpeggio for one bar of the drive.
+fn drive_bar(mut m: Mix, at: f64, bar: u64) {
+    let (a, b, c) = chord(bar)
+    for beat in 0..4 {
+        let t = at + beat.to_f64() * BEAT
+        kick(mut m, t, 0.9)
+        if beat % 2 == 1 { snare(mut m, t, 0.42) }
+        for q in 0..4 {
+            let step = t + q.to_f64() * BEAT / 4.0
+            hat(mut m, step, if q == 2 { 0.17 } else { 0.08 }, if q % 2 == 0 { -0.3 } else { 0.3 })
+            let tones = [a, b, c, a + 12.0]
+            let up = tones[(beat * 4 + q) % 4]
+            synth(mut m, step, 0.07, up + 24.0, 0.07, 3800.0, 0.004, if q % 2 == 0 { 0.45 } else { -0.45 })
+        }
+        for e in 0..2 {
+            synth(mut m, t + e.to_f64() * BEAT / 2.0, 0.19, a - 24.0, 0.42, if e == 0 { 420.0 } else { 800.0 }, 0.006, 0.0)
+        }
+    }
+    let stabs: [f64; 3] = [0.0, 0.75, 1.5]
+    for i in 0..stabs.len() {
+        synth(mut m, at + stabs[i], 0.3, a + 12.0, 0.16, 2400.0, 0.012, -0.5)
+        synth(mut m, at + stabs[i], 0.3, b + 12.0, 0.14, 2400.0, 0.012, 0.0)
+        synth(mut m, at + stabs[i], 0.3, c + 12.0, 0.16, 2400.0, 0.012, 0.5)
+    }
+}
+
+fn pad(mut m: Mix, at: f64, dur: f64, root: f64, gain: f64) {
+    synth(mut m, at, dur, root, gain, 500.0, 1.2, -0.4)
+    synth(mut m, at, dur, root + 7.0, gain * 0.7, 700.0, 1.6, 0.4)
+    synth(mut m, at, dur, root + 15.0, gain * 0.45, 900.0, 2.0, 0.0)
+}
+
+/// The whole soundtrack, on the same clock as the pictures.
+fn compose(mut m: Mix) {
+    // cold open: drone and heartbeat
+    pad(mut m, 0.0, 7.8, 38.0, 0.34)
+    impact(mut m, 1.0, 0.45)
+    impact(mut m, 5.0, 0.45)
+    for i in 0..4 {
+        let t = i.to_f64() * 2.0
+        kick(mut m, t, 0.45)
+        kick(mut m, t + 0.3, 0.28)
+    }
+    riser(mut m, 8.0, 1.8, 0.45)
+    // the grid: pulse that tightens
+    impact(mut m, 8.0, 0.55)
+    pad(mut m, 8.0, 5.4, 34.0, 0.3)
+    for i in 0..22 {
+        let t = 8.0 + i.to_f64() * 0.25
+        let climb = if i < 8 { 0.0 } else if i < 16 { 1.0 } else { 3.0 }
+        synth(mut m, t, 0.12, 38.0 + climb, 0.16 + i.to_f64() * 0.008, 300.0 + i.to_f64() * 55.0, 0.004, 0.0)
+        hat(mut m, t, 0.05 + i.to_f64() * 0.003, 0.2)
+    }
+    // five lights, then silence
+    for i in 0..5 {
+        let t = 13.6 + i.to_f64() * 0.4
+        synth(mut m, t, 0.14, 81.0, 0.3, 2600.0, 0.003, 0.0)
+        kick(mut m, t, 0.5)
+    }
+    riser(mut m, 15.8, 2.0, 0.55)
+    // lights out: eight bars of drive
+    impact(mut m, GO, 0.95)
+    for bar in 0..8 {
+        drive_bar(mut m, GO + bar.to_f64() * 2.0, bar)
+    }
+    flyby(mut m, 19.1, 1.0, 0.75)
+    flyby(mut m, 23.3, -1.0, 0.65)
+    flyby(mut m, 27.6, 1.0, 0.6)
+    impact(mut m, 26.0, 0.5)
+    // Spa: one bar of breathing space, then three bars flat out
+    impact(mut m, 32.0, 0.8)
+    pad(mut m, 32.0, 1.9, 41.0, 0.4)
+    riser(mut m, 34.0, 1.6, 0.6)
+    impact(mut m, 34.0, 0.6)
+    for bar in 0..3 {
+        drive_bar(mut m, 34.0 + bar.to_f64() * 2.0, bar)
+    }
+    flyby(mut m, 35.0, -1.0, 0.75)
+    riser(mut m, 40.0, 1.5, 0.6)
+    // end card
+    impact(mut m, 40.0, 0.9)
+    impact(mut m, 42.0, 1.0)
+    pad(mut m, 40.0, 7.6, 38.0, 0.45)
+    pad(mut m, 42.0, 5.6, 50.0, 0.3)
+    let tail: [f64; 4] = [62.0, 65.0, 69.0, 74.0]
+    for i in 0..tail.len() {
+        synth(mut m, 42.0 + i.to_f64() * 0.5, 3.5, tail[i], 0.1, 1800.0, 0.02, if i % 2 == 0 { -0.5 } else { 0.5 })
+    }
+}
+
+/// Soft-clipped 16-bit sample.
+pub fn quantize(v: f64) -> u16 {
+    let y = std.f64.tanh(v * 1.15) * 30000.0
+    let n = y.round().to_i64()
+    let wrapped = if n < 0 { n + 65536 } else { n }
+    wrapped.to_u64().to_u16()
+}
+
+/// Render the soundtrack as a stereo WAV file.
+pub fn score() -> Vec<u8> {
+    let n = RATE * SECONDS
+    let m = Mix { l: Vec.filled<f64>(n, 0.0), r: Vec.filled<f64>(n, 0.0) }
+    compose(mut m)
+    let data = (n * 4).to_u32()
+    let out = std.bytes.Bytes.with_capacity(n * 4 + 44)
+    out.push_str("RIFF")
+    out.push_u32_le(data + 36)
+    out.push_str("WAVEfmt ")
+    out.push_u32_le(16)
+    out.push_u16_le(1)
+    out.push_u16_le(2)
+    out.push_u32_le(RATE.to_u32())
+    out.push_u32_le(RATE.to_u32() * 4)
+    out.push_u16_le(4)
+    out.push_u16_le(16)
+    out.push_str("data")
+    out.push_u32_le(data)
+    for i in 0..n {
+        let fade = std.f64.clamp((SECONDS.to_f64() - i.to_f64() / RATE.to_f64()) / 1.5, 0.0, 1.0)
+        out.push_u16_le(quantize(m.l[i] * fade))
+        out.push_u16_le(quantize(m.r[i] * fade))
+    }
+    out.into_vec()
+}

@@ -1,0 +1,61 @@
+namespace blood_trailer
+
+/// One centreline sample exported from the game (about every 2 m).
+@derive(Copy)
+pub struct Node {
+    s: f64, x: f64, y: f64, z: f64, tx: f64, tz: f64, w: f64, lx: f64, lz: f64, v: f64,
+}
+
+pub struct Track {
+    length: f64,
+    nodes: Vec<Node>,
+}
+
+/// A point on the road: position, forward direction, width and the ideal line's speed.
+@derive(Copy)
+pub struct Point {
+    x: f64, y: f64, z: f64, tx: f64, tz: f64, w: f64, lx: f64, lz: f64, v: f64,
+}
+
+pub fn parse_track(text: str) -> Track fails { std.Malformed } {
+    let lines = text.lines()
+    let length = std.num.parse_f64(lines[0])?
+    let nodes: Vec<Node> = []
+    for i in 1..lines.len() {
+        if lines[i].len() == 0 { continue }
+        let f = lines[i].split(" ")
+        let n: Vec<f64> = []
+        for k in 0..f.len() { n.push(std.num.parse_f64(f[k])?) }
+        nodes.push(Node { s: n[0], x: n[1], y: n[2], z: n[3], tx: n[4], tz: n[5], w: n[6], lx: n[7], lz: n[8], v: n[9] })
+    }
+    Track { length: length, nodes: nodes }
+}
+
+/// Interpolated point at distance `s`, wrapping round the lap.
+pub fn at(t: Track, s: f64) -> Point {
+    let q = std.f64.rem_euclid(s, t.length)
+    let lo: u64 = 0
+    let hi: u64 = t.nodes.len()
+    while hi - lo > 1 {
+        let mid = (lo + hi) / 2
+        if t.nodes[mid].s <= q { lo = mid } else { hi = mid }
+    }
+    let a = t.nodes[lo]
+    let b = t.nodes[(lo + 1) % t.nodes.len()]
+    let end = if lo + 1 < t.nodes.len() { b.s } else { t.length }
+    let k = std.f64.clamp((q - a.s) / std.f64.max(end - a.s, 0.001), 0.0, 1.0)
+    let tx = std.f64.lerp(a.tx, b.tx, k)
+    let tz = std.f64.lerp(a.tz, b.tz, k)
+    let len = std.f64.max(std.f64.hypot(tx, tz), 0.001)
+    Point {
+        x: std.f64.lerp(a.x, b.x, k),
+        y: std.f64.lerp(a.y, b.y, k),
+        z: std.f64.lerp(a.z, b.z, k),
+        tx: tx / len,
+        tz: tz / len,
+        w: std.f64.lerp(a.w, b.w, k),
+        lx: std.f64.lerp(a.lx, b.lx, k),
+        lz: std.f64.lerp(a.lz, b.lz, k),
+        v: std.f64.lerp(a.v, b.v, k),
+    }
+}

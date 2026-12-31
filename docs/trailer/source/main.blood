@@ -1,0 +1,14 @@
+namespace blood_trailer
+
+/// `frames` writes the shot-by-shot direction; `score` writes the soundtrack.
+pub fn main() needs { std.sys.Fs, std.sys.Env } fails { std.sys.IoError, std.Malformed } {
+    let args = std.os.args()
+    if args[0] == "frames" {
+        let macau = parse_track(std.sys.Fs.read_text("../track_macau.txt")?)?
+        let spa = parse_track(std.sys.Fs.read_text("../track_spa_francorchamps.txt")?)?
+        let out = direct(macau, spa)
+        std.sys.Fs.write("../frames.jsonl", out.into_vec())?
+    } else {
+        std.sys.Fs.write("../score.wav", score())?
+    }
+}

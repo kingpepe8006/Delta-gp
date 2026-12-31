@@ -1,0 +1,31 @@
+namespace blood_trailer
+
+test "the edit covers every second with no gaps" {
+    let shots = shot_list()
+    assert shots[0].start == 0.0
+    for i in 1..shots.len() {
+        assert shots[i].start == shots[i - 1].end
+    }
+    assert shots[shots.len() - 1].end == SECONDS.to_f64()
+}
+
+test "every cut lands on a beat of the score" {
+    let shots = shot_list()
+    for i in 0..shots.len() {
+        let beats = shots[i].start * 2.0
+        assert beats == beats.floor()
+    }
+}
+
+test "lights go one to five, then out" {
+    assert lights_at(13.0) == 0
+    assert lights_at(13.6) == 1
+    assert lights_at(15.9) == 5
+    assert lights_at(GO) == -1
+}
+
+test "a low camera never ends up behind the barrier" {
+    let track = parse_track("40.0\n0 0 0 0 0 1 10 0 0 50\n20 0 0 20 0 1 10 0 20 50\n")?
+    let kept = inside(track, Vec3 { x: -30.0, y: 1.0, z: 10.0 }, 10.0)
+    assert std.f64.abs(kept.x) <= 4.6 + 0.001
+}
