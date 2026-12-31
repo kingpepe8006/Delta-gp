@@ -7,14 +7,26 @@
 
 *48 seconds, with sound. Choreographed in-engine footage; direction and music written in [Blood](https://github.com/anomalyco/blood).*
 
-## Modes
-- **Grand Prix**: 3 laps against 11 AI rivals (Rookie / Pro / Legend).
+## The circuits
+- **Macau (Guia Circuit)**: narrow streets and barriers close on both sides. One mistake and you're in the wall.
+- **Spa-Francorchamps**: long, fast and hilly, through the Belgian forest.
+
+## What you get
+- **A full grid**: you against 11 rivals who defend, make small mistakes and use DRS. Pick Rookie, Pro or Legend.
+- **Real race starts**: five lights, a random hold, then lights out. Get the revs wrong and you bog down or spin the wheels.
+- **Tyres that matter**: soft for grip, hard for life, medium in between. They warm up and wear out.
+- **No driving aids**: braking and throttle are yours.
+- **Your look**: eight liveries, four cameras, and day, dusk or night.
+- **Offline**: no connection needed.
+
+## Ways to play
+- **Grand Prix**: 3 laps, wheel to wheel.
 - **Time Trial**: flying laps with sector and delta timing.
-- **Practice**: free running.
-- **Ghost Run**: race your best (blue) and last (orange) recorded laps.
+- **Practice**: learn the track with the fastest line drawn on it. Red means brake.
+- **Ghost Run**: chase your best lap (blue) and your last one (orange).
 
 ## Controls
-Touch buttons, slider or tilt; no driving aids, optional manual gears. Practice shows the fastest line, red where you should brake.
+Steer with buttons, a slider or by tilting your phone. Manual gears are optional.
 Keyboard: arrows/WASD, Shift boost, Space DRS, C camera, B look back, R reset, P pause. Gamepads work too.
 
 ## Develop
